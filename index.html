@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabungTarget — Aplikasi Kotak Tabungan & Panel Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #FFF5F7;
+      color: #3F2A32;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .vip-shell {
+      background: linear-gradient(180deg, #FFF7F9 0%, #FFEBF1 100%);
+    }
+    .vip-filter-bar {
+      background: linear-gradient(135deg, #FFF0F5 0%, #FFE4EC 55%, #FFF8FA 100%);
+      border: 1.5px solid #F9A8D4;
+      box-shadow: 0 8px 24px -12px rgba(225, 29, 72, 0.22);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="fixed bottom-20 md:bottom-5 right-5 z-50 hidden max-w-sm bg-rose-950 text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-lg">
+    <span id="toastMessage"></span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- BERANDA 1: DAFTAR BARU (1x AWAL) & MASUK (NAMA + SANDI)   -->
+  <!-- ========================================================= -->
+  <section id="loginView" class="min-h-screen grid grid-cols-1 lg:grid-cols-2">
+    <div class="hidden lg:flex flex-col justify-between bg-gradient-to-br from-rose-400 via-pink-400 to-rose-300 text-white p-10">
+      <div>
+        <span class="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-white/25">
+          TabungTarget
+        </span>
+        <h2 id="heroTitleText" class="text-3xl font-bold mt-5 leading-snug">
+          Wujudkan kebutuhanmu lewat kotak tabungan yang terukur dan konsisten.
+        </h2>
+        <p id="heroDescText" class="text-sm text-white/95 mt-3 leading-relaxed">
+          Isi biodata cukup satu kali di awal. Selama kamu belum klik Keluar, aplikasi langsung terbuka ke halaman kotak tabunganmu.
+        </p>
+      </div>
+
+      <div class="bg-white/20 rounded-2xl p-4 border border-white/30 text-xs space-y-1">
+        <p id="heroPlanTitle" class="font-semibold">Paket Gratis &amp; TabungTarget PRO</p>
+        <p id="heroPlanDesc" class="text-white/95">Gratis hingga 3 kotak aktif • PRO Rp15.000/bulan untuk kotak tak terbatas.</p>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-center p-6">
+      <div class="bg-white w-full max-w-md rounded-3xl p-7 border border-pink-100 shadow-sm space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p id="welcomeBadgeText" class="text-xs font-semibold uppercase tracking-wider text-rose-500">Selamat Datang</p>
+            <h1 class="text-2xl font-bold text-rose-950">TabungTarget</h1>
+          </div>
+          <button id="openAdminLoginBtn" type="button"
+            class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-pink-100 hover:bg-pink-200 text-rose-700 transition">
+            Akun Admin
+          </button>
+        </div>
+
+        <!-- PEMILIH 3 BAHASA -->
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-semibold text-rose-900/75">
+            Indonesia / ไทย / English:
+          </p>
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-pink-50 border border-pink-100">
+            <button type="button" data-lang="id"
+              class="lang-btn py-1.5 rounded-xl text-xs font-semibold bg-rose-500 text-white transition">
+              Indonesia
+            </button>
+            <button type="button" data-lang="th"
+              class="lang-btn py-1.5 rounded-xl text-xs font-medium text-rose-800 hover:bg-pink-100 transition">
+              ไทย (Thailand)
+            </button>
+            <button type="button" data-lang="en"
+              class="lang-btn py-1.5 rounded-xl text-xs font-medium text-rose-800 hover:bg-pink-100 transition">
+              English
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-pink-50 border border-pink-100">
+          <button id="tabLoginBtn" type="button"
+            class="py-2 rounded-xl text-xs font-semibold bg-rose-500 text-white transition">
+            Masuk Akun
+          </button>
+          <button id="tabRegisterBtn" type="button"
+            class="py-2 rounded-xl text-xs font-medium text-rose-800 hover:bg-pink-100 transition">
+            Daftar Baru (1x Awal)
+          </button>
+        </div>
+
+        <!-- FORM A: MASUK AKUN -->
+        <form id="userLoginForm" class="space-y-3.5" autocomplete="on">
+          <p id="loginHelperText" class="text-xs text-rose-900/70">
+            Sudah pernah daftar? Cukup masukkan <strong>Nama</strong> dan <strong>Kata Sandi</strong> saja.
+          </p>
+
+          <div>
+            <label id="loginNameLabel" class="block text-xs font-medium text-rose-950 mb-1">Nama Pengguna</label>
+            <input id="loginName" name="username" type="text" autocomplete="username" required placeholder="Ketik nama kamu"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+          </div>
+
+          <div>
+            <label id="loginPassLabel" class="block text-xs font-medium text-rose-950 mb-1">Kata Sandi</label>
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="Ketik kata sandi"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-rose-900/80 cursor-pointer select-none">
+            <input id="rememberPasswordCheck" type="checkbox" checked class="rounded border-pink-300 text-rose-500 focus:ring-rose-400" />
+            <span id="rememberPassText">Simpan nama &amp; kata sandi untuk masuk berikutnya</span>
+          </label>
+
+          <button id="loginSubmitBtn" type="submit"
+            class="w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold shadow-sm transition">
+            Masuk ke Tabungan
+          </button>
+
+          <p class="text-[11px] text-center text-rose-900/65 pt-1">
+            <span id="noAccountYetText">Belum pernah daftar sebelumnya?</span>
+            <button id="switchToRegLink" type="button" class="font-semibold text-rose-600 hover:underline">
+              Isi Daftar Baru dulu
+            </button>
+          </p>
+        </form>
+
+        <!-- FORM B: DAFTAR BARU (1X DI AWAL) -->
+        <form id="userRegisterForm" class="hidden space-y-3" autocomplete="on">
+          <p id="regHelperText" class="text-xs text-rose-900/70">
+            Pengguna baru cukup isi data ini <strong>satu kali di awal</strong> saja.
+          </p>
+
+          <div>
+            <label id="regNameLabel" class="block text-xs font-medium text-rose-950 mb-1">Nama Lengkap</label>
+            <input id="regName" name="username" type="text" autocomplete="username" required placeholder="Contoh: Baiyinah"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+          </div>
+
+          <div>
+            <label id="regEmailLabel" class="block text-xs font-medium text-rose-950 mb-1">Email</label>
+            <input id="regEmail" name="email" type="email" autocomplete="email" required placeholder="Contoh: nama@email.com"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label id="regStatusLabel" class="block text-xs font-medium text-rose-950 mb-1">Status</label>
+              <select id="regStatus" required
+                class="w-full px-3 py-2 text-sm rounded-xl border border-pink-200 bg-white text-rose-950 focus:outline-none focus:border-rose-400">
+                <option value="Mahasiswa">Mahasiswa</option>
+                <option value="Pelajar">Pelajar</option>
+                <option value="Pekerja / Karyawan">Pekerja / Karyawan</option>
+                <option value="Wirausaha">Wirausaha</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+
+            <div>
+              <label id="regAgeLabel" class="block text-xs font-medium text-rose-950 mb-1">Usia (Tahun)</label>
+              <input id="regAge" type="text" inputmode="numeric" required placeholder="Contoh: 20"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+            </div>
+          </div>
+
+          <div>
+            <label id="regPassLabel" class="block text-xs font-medium text-rose-950 mb-1">Kata Sandi</label>
+            <input id="regPassword" name="new-password" type="password" autocomplete="new-password" required placeholder="Buat kata sandi"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-rose-900/80 cursor-pointer select-none">
+            <input id="regRememberCheck" type="checkbox" checked class="rounded border-pink-300 text-rose-500 focus:ring-rose-400" />
+            <span id="regRememberText">Simpan kata sandi &amp; tetap masuk sampai saya klik Keluar</span>
+          </label>
+
+          <button id="regSubmitBtn" type="submit"
+            class="w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold shadow-sm transition">
+            Daftar &amp; Buka Halaman Tabungan
+          </button>
+
+          <div class="pt-1 flex items-center justify-between text-xs text-rose-900/65">
+            <span id="regOnceNote">Cukup 1 kali di awal</span>
+            <button id="fillSampleUserBtn" type="button" class="font-semibold text-rose-600 hover:underline">
+              Isi Contoh Data
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- MODAL DAFTAR & MASUK AKUN ADMIN (MAKSIMAL 3 ADMIN)        -->
+  <!-- ========================================================= -->
+  <div id="adminLoginModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-pink-100 shadow-lg space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Akun Khusus Admin</span>
+            <span id="adminSlotBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-pink-50 text-rose-800 border border-pink-100">
+              Kuota: 1/3 Admin
+            </span>
+          </div>
+          <h3 class="text-base font-bold text-rose-950 mt-1">Akses Akun Admin</h3>
+        </div>
+        <button id="closeAdminLoginBtn" type="button" class="text-sm text-rose-900/60 hover:text-rose-950">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-pink-50 border border-pink-100">
+        <button id="adminTabLoginBtn" type="button"
+          class="py-1.5 rounded-lg text-xs font-semibold bg-rose-500 text-white transition">
+          Masuk Admin
+        </button>
+        <button id="adminTabRegisterBtn" type="button"
+          class="py-1.5 rounded-lg text-xs font-medium text-rose-800 hover:bg-pink-100 transition">
+          Daftar Admin (Maks 3)
+        </button>
+      </div>
+
+      <form id="adminLoginForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-rose-950 mb-1">Email Akun Admin</label>
+          <input id="adminEmailInput" type="email" required placeholder="admin@tabungtarget.id"
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-rose-950 mb-1">Kata Sandi Admin</label>
+          <input id="adminCodeInput" type="password" required placeholder="Ketik kata sandi admin"
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+          <p class="text-[11px] text-rose-900/60 mt-1">
+            Admin awal: <strong>admin@tabungtarget.id</strong> • Sandi: <strong>admin123</strong>
+          </p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="cancelAdminLoginBtn" type="button" class="text-xs font-medium px-3.5 py-2 rounded-xl border border-pink-200 text-rose-800">
+            Batal
+          </button>
+          <button type="submit" class="text-xs font-semibold px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white">
+            Masuk Admin
+          </button>
+        </div>
+      </form>
+
+      <form id="adminRegisterForm" class="hidden space-y-3">
+        <p id="adminRegStatusText" class="text-xs text-rose-900/75">
+          Pendaftaran akun admin dibatasi <strong>maksimal 3 admin</strong> saja.
+        </p>
+
+        <div id="adminRegFields" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-rose-950 mb-1">Nama Admin</label>
+            <input id="regAdminName" type="text" required placeholder="Contoh: Admin Kedua"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-rose-950 mb-1">Email Admin</label>
+            <input id="regAdminEmail" type="email" required placeholder="Contoh: admin2@tabungtarget.id"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-rose-950 mb-1">Kata Sandi Admin</label>
+            <input id="regAdminPassword" type="password" required placeholder="Buat kata sandi admin"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="cancelAdminRegBtn" type="button" class="text-xs font-medium px-3.5 py-2 rounded-xl border border-pink-200 text-rose-800">
+            Batal
+          </button>
+          <button id="submitAdminRegBtn" type="submit" class="text-xs font-semibold px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white">
+            Daftar &amp; Masuk Admin
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- BERANDA AKUN ADMIN                                        -->
+  <!-- ========================================================= -->
+  <div id="adminShell" class="hidden min-h-screen flex-col">
+    <header class="bg-white/95 border-b border-pink-100 sticky top-0 z-10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span id="adminHeaderBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
+            Akun Admin Aktif
+          </span>
+          <h2 class="text-lg font-bold text-rose-950 mt-0.5">Dashboard &amp; Pesan Masuk TabungTarget</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="adminToUserLoginBtn" type="button"
+            class="text-xs font-medium px-3.5 py-2 rounded-xl border border-pink-200 hover:bg-pink-50 text-rose-800 transition">
+            Halaman Masuk
+          </button>
+          <button id="adminLogoutBtn" type="button"
+            class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white transition">
+            Keluar Admin
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-pink-100 shadow-sm">
+          <p class="text-xs text-rose-900/65">Akun Sudah Login</p>
+          <p id="adminLoggedInAccountsCount" class="text-2xl font-bold text-rose-600 mt-1">0 Akun</p>
+          <p class="text-[11px] text-rose-900/55 mt-0.5">Hanya pantauan jumlah (tanpa akses masuk akun)</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-pink-100 shadow-sm">
+          <p class="text-xs text-rose-900/65">Dominasi Pengguna</p>
+          <p id="adminTopRoleStat" class="text-lg font-bold text-rose-950 mt-1">Mahasiswa / Pelajar</p>
+          <p id="adminRoleBreakdownStat" class="text-[11px] text-rose-900/60 mt-0.5">Mahasiswa: 0 • Pelajar: 0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-pink-100 shadow-sm">
+          <p class="text-xs text-rose-900/65">Pesan Daftar PRO Masuk</p>
+          <p id="adminProMessagesCount" class="text-2xl font-bold text-rose-950 mt-1">0 Pesan</p>
+          <p class="text-[11px] text-rose-900/55 mt-0.5">Menunggu / terverifikasi admin</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-pink-100 shadow-sm">
+          <p class="text-xs text-rose-900/65">Kuota Admin Terdaftar</p>
+          <p id="adminQuotaStat" class="text-2xl font-bold text-rose-600 mt-1">1 / 3 Admin</p>
+          <p class="text-[11px] text-rose-900/55 mt-0.5">Batas maksimal 3 akun admin</p>
+        </div>
+      </div>
+
+      <!-- Kotak Pesan Otomatis Pendaftaran PRO + Tombol Setujui VIP -->
+      <section class="bg-white rounded-2xl p-6 border border-pink-100 shadow-sm space-y-4">
+        <div>
+          <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">Kotak Masuk Otomatis</span>
+          <h3 class="text-base font-bold text-rose-950 mt-1">Pesan Pengguna yang Mengirim Pembayaran PRO</h3>
+          <p class="text-xs text-rose-900/65">Pengguna tidak langsung VIP saat kirim form—setelah pembayaran diterima, klik tombol centang untuk mengaktifkan VIP PRO pada akunnya.</p>
+        </div>
+        <div id="adminProInbox" class="divide-y divide-pink-100"></div>
+      </section>
+
+      <!-- Ruang Chat Langsung Admin <-> Pengguna -->
+      <section class="bg-white rounded-2xl p-6 border border-pink-100 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">Chat Bantuan Aplikasi</span>
+            <h3 class="text-base font-bold text-rose-950 mt-1">Tanya Jawab Admin &amp; Pengguna (Terkait Aplikasi)</h3>
+            <p class="text-xs text-rose-900/65">Pilih akun pengguna untuk membaca pertanyaan terkait aplikasi dan membalasnya langsung.</p>
+          </div>
+          <select id="adminChatUserSelect"
+            class="px-3 py-2 text-xs rounded-xl border border-pink-200 bg-white text-rose-950 focus:outline-none focus:border-rose-400">
+          </select>
+        </div>
+
+        <div id="adminChatThread" class="bg-pink-50/60 border border-pink-100 rounded-2xl p-4 max-h-72 overflow-y-auto space-y-2.5"></div>
+
+        <form id="adminChatReplyForm" class="flex flex-col sm:flex-row gap-2">
+          <input id="adminChatReplyInput" type="text" required placeholder="Tulis jawaban admin sesuai pertanyaan terkait aplikasi..."
+            class="flex-1 px-3.5 py-2 text-xs rounded-xl border border-pink-200 bg-white focus:outline-none focus:border-rose-400" />
+          <button type="submit"
+            class="text-xs font-semibold px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white transition">
+            Kirim Jawaban Admin
+          </button>
+        </form>
+      </section>
+
+      <!-- Daftar Akun Admin Terdaftar -->
+      <section class="bg-white rounded-2xl p-6 border border-pink-100 shadow-sm space-y-3">
+        <div>
+          <h3 class="text-base font-bold text-rose-950">Akun Admin Terdaftar (Maksimal 3 Admin)</h3>
+          <p class="text-xs text-rose-900/65">Hanya akun admin terdaftar (maksimal 3) yang dapat membuka dashboard ini.</p>
+        </div>
+        <div id="adminAccountsList" class="divide-y divide-pink-100"></div>
+      </section>
+
+      <!-- Rekap Akun Yang Sudah Login -->
+      <section class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-bold text-rose-950">Ringkasan Akun Pengguna Yang Sudah Login</h3>
+          <span class="text-xs text-rose-900/65">Hanya jumlah login &amp; status (Mahasiswa / Pelajar / dll.) — tanpa akses masuk ke akun pengguna</span>
+        </div>
+        <div id="adminUsersList" class="space-y-3"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- AREA APLIKASI UTAMA PENGGUNA                              -->
+  <!-- ========================================================= -->
+  <div id="appShell" class="hidden min-h-screen">
+    <div class="flex min-h-screen w-full">
+
+      <aside id="userSidebar" class="hidden md:flex md:w-64 md:flex-col md:justify-between bg-white border-r border-pink-100 p-5 sticky top-0 h-screen">
+        <div class="space-y-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xl font-bold text-rose-600">TabungTarget</span>
+              <p id="sidebarTagline" class="text-[11px] text-rose-900/65">Kotak Tabungan Fleksibel</p>
+            </div>
+            <span id="sidebarPlanBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-pink-100 text-rose-700">
+              Gratis
+            </span>
+          </div>
+
+          <nav class="space-y-1.5">
+            <button id="navBoxesBtn" type="button" data-page="boxes"
+              class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-rose-500 text-white transition">
+              Kotak Tabungan
+            </button>
+            <button id="navHistoryBtn" type="button" data-page="history"
+              class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-medium text-rose-900/80 hover:bg-pink-50 transition">
+              Riwayat Masuk
+            </button>
+            <button id="navPricingBtn" type="button" data-page="pricing"
+              class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-medium text-rose-900/80 hover:bg-pink-50 transition">
+              Daftar &amp; Bayar PRO
+            </button>
+            <button id="navChatBtn" type="button" data-page="chat"
+              class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-medium text-rose-900/80 hover:bg-pink-50 transition">
+              Chat Admin
+            </button>
+            <button id="navProfileBtn" type="button" data-page="profile"
+              class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-medium text-rose-900/80 hover:bg-pink-50 transition">
+              Profil Saya
+            </button>
+          </nav>
+
+          <div class="space-y-1.5 pt-2 border-t border-pink-100">
+            <p class="text-[10px] font-semibold text-rose-900/60">ID / TH / EN</p>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" data-lang="id" class="lang-btn py-1 rounded-lg text-[11px] font-semibold bg-rose-500 text-white">ID</button>
+              <button type="button" data-lang="th" class="lang-btn py-1 rounded-lg text-[11px] font-medium bg-pink-50 text-rose-800">TH</button>
+              <button type="button" data-lang="en" class="lang-btn py-1 rounded-lg text-[11px] font-medium bg-pink-50 text-rose-800">EN</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3 pt-4 border-t border-pink-100">
+          <div class="bg-pink-50/90 rounded-2xl p-3 flex items-center gap-3">
+            <div id="sidebarAvatar" class="w-10 h-10 rounded-full bg-rose-200 text-rose-800 font-bold text-sm flex items-center justify-center overflow-hidden shrink-0 border border-pink-200">
+              U
+            </div>
+            <div class="min-w-0">
+              <p id="sidebarUserName" class="text-xs font-bold text-rose-950 truncate">Pengguna</p>
+              <p id="sidebarUserMeta" class="text-[11px] text-rose-900/65 truncate">-</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button id="clearBoxesBtn" type="button"
+              class="flex-1 text-xs font-medium px-3 py-2 rounded-xl border border-pink-200 hover:bg-pink-50 text-rose-800 transition">
+              Kosongkan
+            </button>
+            <button id="logoutBtn" type="button"
+              class="flex-1 text-xs font-semibold px-3 py-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 transition">
+              Keluar
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div id="userContentArea" class="flex-1 flex flex-col min-w-0 pb-20 md:pb-8">
+        <header class="bg-white/95 border-b border-pink-100 sticky top-0 z-10">
+          <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <button type="button" data-goto-page="profile" title="Profil"
+                id="headerAvatar"
+                class="w-9 h-9 rounded-full bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center overflow-hidden shrink-0 border border-pink-200">
+                U
+              </button>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h2 id="topPageTitle" class="text-base sm:text-lg font-bold text-rose-950 truncate">Kotak Tabungan</h2>
+                  <span id="headerVipTag" class="hidden text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-sm">
+                    VIP PRO
+                  </span>
+                </div>
+                <p id="topPageSubtitle" class="text-xs text-rose-900/65 truncate">Gratis maksimal 3 kotak • PRO tidak terbatas</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="openCreateBoxBtn" type="button"
+                class="text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white shadow-sm transition">
+                + Tambah Kotak
+              </button>
+              <button id="mobileLogoutBtn" type="button"
+                class="md:hidden text-xs font-semibold px-3 py-2 rounded-xl border border-rose-200 text-rose-600">
+                Keluar
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+          <!-- BERANDA 2: DAFTAR KOTAK TABUNGAN -->
+          <section id="page-boxes" class="page-view space-y-4">
+            <div id="planBannerCard" class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl px-4 py-3 border border-pink-100 text-xs">
+              <span id="quotaInfo" class="font-medium text-rose-900/80">Paket Gratis: maksimal 3 kotak aktif</span>
+              <div class="flex items-center gap-3">
+                <span id="activeBoxCount" class="font-semibold text-rose-600">0 Kotak Dibuat</span>
+                <button id="quotaProLink" type="button" data-goto-page="pricing" class="font-semibold text-rose-700 underline">
+                  Daftar PRO
+                </button>
+              </div>
+            </div>
+
+            <!-- Bar Filter & Pencarian Kotak (Desain VIP khusus PRO vs Standar Gratis) -->
+            <div id="boxesFilterBar" class="bg-white rounded-2xl p-3.5 border border-pink-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-2 w-full sm:w-auto">
+                <div id="vipFilterBadgeRow" class="hidden items-center gap-2">
+                  <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500 text-white">VIP PRO FILTER</span>
+                  <span class="text-[11px] font-medium text-rose-800">Kotak Tak Terbatas Aktif • Filter Eksklusif VIP</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" data-filter="all"
+                    class="filter-btn text-xs font-semibold px-3 py-1.5 rounded-xl bg-rose-500 text-white transition">
+                    Semua
+                  </button>
+                  <button type="button" data-filter="active"
+                    class="filter-btn text-xs font-medium px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-rose-800 transition">
+                    Berjalan
+                  </button>
+                  <button type="button" data-filter="done"
+                    class="filter-btn text-xs font-medium px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-rose-800 transition">
+                    Tercapai
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="searchBoxInput" type="text" placeholder="Cari nama kotak..."
+                  class="px-3 py-1.5 text-xs rounded-xl border border-pink-200 bg-white focus:outline-none focus:border-rose-400 w-full sm:w-44" />
+                <select id="sortBoxSelect"
+                  class="px-3 py-1.5 text-xs rounded-xl border border-pink-200 bg-white text-rose-900 focus:outline-none focus:border-rose-400">
+                  <option id="sortNewestOpt" value="newest">Urutan: Terbaru</option>
+                  <option id="sortProgressOpt" value="progress">Progres Tertinggi</option>
+                  <option id="sortRemainingOpt" value="remaining">Sisa Terkecil</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="boxesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </section>
+
+          <!-- BERANDA 3: DETAIL SATU KOTAK TABUNGAN (TEMPAT MENABUNG) -->
+          <section id="page-detail" class="page-view hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button id="backToBoxesBtn" type="button" data-goto-page="boxes"
+                class="text-xs font-semibold px-3.5 py-2 rounded-xl border border-pink-200 bg-white hover:bg-pink-50 text-rose-800 transition">
+                ← Kembali ke Kotak Tabungan
+              </button>
+              <button id="detailTopUpBtn" type="button"
+                class="text-xs font-semibold px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white transition">
+                + Tabung ke Kotak Ini
+              </button>
+            </div>
+            <div id="detailCard" class="space-y-4"></div>
+          </section>
+
+          <!-- BERANDA 4: RIWAYAT SETORAN SEMUA KOTAK -->
+          <section id="page-history" class="page-view hidden space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <p id="historyDescText" class="text-xs text-rose-900/75">Catatan setoran masuk ke berbagai kotak tabungan</p>
+              <button id="historyBackBoxesBtn" type="button" data-goto-page="boxes"
+                class="text-xs font-semibold px-3.5 py-2 rounded-xl border border-pink-200 bg-white hover:bg-pink-50 text-rose-800 transition">
+                ← Kotak Tabungan
+              </button>
+            </div>
+            <div id="historyFeed" class="bg-white rounded-2xl border border-pink-100 shadow-sm divide-y divide-pink-100"></div>
+          </section>
+
+          <!-- BERANDA 5: PENDAFTARAN & BAYAR PRO DENGAN QR -->
+          <section id="page-pricing" class="page-view hidden space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white rounded-2xl p-6 border border-pink-100 shadow-sm space-y-2.5">
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-pink-100 text-rose-700">Gratis / Free / ฟรี</span>
+                <h3 class="text-lg font-bold text-rose-950">Gratis (Rp 0)</h3>
+                <p id="freePerk1" class="text-xs text-rose-900/80">• Maksimal 3 kotak tabungan aktif</p>
+                <p id="freePerk2" class="text-xs text-rose-900/80">• Isi nominal berbeda kapan saja</p>
+                <p id="freePerk3" class="text-xs text-rose-900/80">• Riwayat masuk tiap kotak</p>
+              </div>
+
+              <div class="bg-gradient-to-br from-rose-50 to-pink-100/80 rounded-2xl p-6 border-2 border-rose-300 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-500 text-white">VIP TabungTarget PRO</span>
+                  <span class="text-sm font-bold text-rose-600">Rp 15.000 / bulan</span>
+                </div>
+                <h3 id="proCardTitle" class="text-lg font-bold text-rose-950">Kotak Tidak Terbatas + Filter VIP</h3>
+                <p id="proPerk1" class="text-xs text-rose-900/85">• Buat kotak tabungan <strong>tanpa batas jumlah</strong></p>
+                <p id="proPerk2" class="text-xs text-rose-900/85">• Tampilan halaman &amp; filter VIP khusus PRO</p>
+                <p id="proCurrentBadge" class="text-xs font-semibold text-rose-600 pt-1">Status saat ini: Paket Gratis</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-pink-100 shadow-sm space-y-5">
+              <div>
+                <h3 id="proFormTitle" class="text-base font-bold text-rose-950">Daftar &amp; Pembayaran TabungTarget PRO</h3>
+                <p id="proFormSubtitle" class="text-xs text-rose-900/70">
+                  Lakukan pembayaran lewat QRIS atau metode pilihanmu lalu kirim konfirmasi ke admin. Status VIP PRO aktif setelah pembayaran dikonfirmasi/diverifikasi admin.
+                </p>
+              </div>
+
+              <form id="proCheckoutForm" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="space-y-3">
+                  <div>
+                    <label id="proHolderLabel" class="block text-xs font-medium text-rose-950 mb-1">Nama Pendaftar PRO</label>
+                    <input id="proHolderName" type="text" required
+                      class="w-full px-3.5 py-2 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+                  </div>
+
+                  <div>
+                    <label id="proDurationLabel" class="block text-xs font-medium text-rose-950 mb-1">Durasi Langganan</label>
+                    <select id="proDurationSelect"
+                      class="w-full px-3.5 py-2 text-sm rounded-xl border border-pink-200 bg-white text-rose-950 focus:outline-none focus:border-rose-400">
+                      <option value="1" data-price="15000">1 Bulan — Rp 15.000</option>
+                      <option value="3" data-price="45000">3 Bulan — Rp 45.000</option>
+                      <option value="6" data-price="90000">6 Bulan — Rp 90.000</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label id="proMethodLabel" class="block text-xs font-medium text-rose-950 mb-1">Cara Pembayaran</label>
+                    <select id="proPaymentMethod"
+                      class="w-full px-3.5 py-2 text-sm rounded-xl border border-pink-200 bg-white text-rose-950 focus:outline-none focus:border-rose-400">
+                      <option value="QRIS">QRIS (Dana / GoPay / OVO / ShopeePay / M-Banking)</option>
+                      <option value="Transfer Bank">Transfer Bank (BCA / BRI / Mandiri)</option>
+                      <option value="E-Wallet">E-Wallet (GoPay / DANA / OVO)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="bg-pink-50/80 border border-pink-100 rounded-2xl p-4 flex flex-col justify-between space-y-4">
+                  <div class="space-y-3 text-xs">
+                    <p id="paymentBoxTitle" class="font-bold text-rose-950 text-sm">Pembayaran QR &amp; Tujuan</p>
+                    <div class="flex items-center gap-3.5 bg-white rounded-xl p-3 border border-pink-100">
+                      <svg width="84" height="84" viewBox="0 0 84 84" class="shrink-0 rounded-lg border border-pink-200 p-1 bg-white" aria-label="QRIS Pembayaran TabungTarget PRO">
+                        <rect x="4" y="4" width="22" height="22" rx="3" fill="#3F2A32"/>
+                        <rect x="8" y="8" width="14" height="14" rx="1.5" fill="#FFFFFF"/>
+                        <rect x="11" y="11" width="8" height="8" fill="#E11D48"/>
+                        <rect x="58" y="4" width="22" height="22" rx="3" fill="#3F2A32"/>
+                        <rect x="62" y="8" width="14" height="14" rx="1.5" fill="#FFFFFF"/>
+                        <rect x="65" y="11" width="8" height="8" fill="#E11D48"/>
+                        <rect x="4" y="58" width="22" height="22" rx="3" fill="#3F2A32"/>
+                        <rect x="8" y="62" width="14" height="14" rx="1.5" fill="#FFFFFF"/>
+                        <rect x="11" y="65" width="8" height="8" fill="#E11D48"/>
+                        <rect x="32" y="8" width="6" height="6" fill="#3F2A32"/>
+                        <rect x="42" y="14" width="6" height="6" fill="#E11D48"/>
+                        <rect x="32" y="24" width="10" height="6" fill="#3F2A32"/>
+                        <rect x="8" y="34" width="8" height="6" fill="#3F2A32"/>
+                        <rect x="22" y="34" width="12" height="6" fill="#E11D48"/>
+                        <rect x="40" y="34" width="14" height="8" fill="#3F2A32"/>
+                        <rect x="60" y="32" width="8" height="8" fill="#3F2A32"/>
+                        <rect x="72" y="38" width="8" height="8" fill="#E11D48"/>
+                        <rect x="32" y="48" width="8" height="10" fill="#3F2A32"/>
+                        <rect x="46" y="52" width="12" height="6" fill="#3F2A32"/>
+                        <rect x="64" y="54" width="14" height="8" fill="#E11D48"/>
+                        <rect x="34" y="66" width="10" height="6" fill="#E11D48"/>
+                        <rect x="50" y="66" width="8" height="12" fill="#3F2A32"/>
+                        <rect x="64" y="68" width="14" height="10" fill="#3F2A32"/>
+                      </svg>
+                      <div class="space-y-1 min-w-0">
+                        <p id="paymentInstructionText" class="text-rose-900/80 leading-relaxed"></p>
+                        <p id="paymentTargetCode" class="font-bold text-rose-600 text-xs"></p>
+                        <p id="paymentTotalLabel" class="font-bold text-rose-950 text-sm pt-0.5">Total Bayar: Rp 15.000</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button id="cancelProBtn" type="button"
+                      class="text-xs font-medium px-3.5 py-2 rounded-xl border border-pink-200 bg-white hover:bg-pink-50 text-rose-800 transition">
+                      Batalkan / Gratis
+                    </button>
+                    <button id="submitProBtn" type="submit"
+                      class="text-xs font-semibold px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white shadow-sm transition">
+                      Kirim Pembayaran PRO
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- BERANDA CHAT PENGGUNA <-> ADMIN (TERKAIT APLIKASI SAJA) -->
+          <section id="page-chat" class="page-view hidden space-y-4">
+            <div class="bg-white rounded-2xl p-6 border border-pink-100 shadow-sm space-y-4">
+              <div>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">Bantuan Aplikasi</span>
+                <h3 class="text-base font-bold text-rose-950 mt-1">Chat Langsung dengan Admin TabungTarget</h3>
+                <p class="text-xs text-rose-900/65">
+                  Tanyakan hal seputar aplikasi saja (kotak tabungan, riwayat masuk, paket gratis/PRO, pembayaran QR, bahasa, atau profil).
+                </p>
+              </div>
+
+              <div id="userChatThread" class="bg-pink-50/60 border border-pink-100 rounded-2xl p-4 max-h-80 overflow-y-auto space-y-2.5"></div>
+
+              <form id="userChatForm" class="flex flex-col sm:flex-row gap-2">
+                <input id="userChatInput" type="text" required placeholder="Tanya seputar aplikasi TabungTarget..."
+                  class="flex-1 px-3.5 py-2 text-xs rounded-xl border border-pink-200 bg-white focus:outline-none focus:border-rose-400" />
+                <button type="submit"
+                  class="text-xs font-semibold px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white transition">
+                  Kirim ke Admin
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <!-- BERANDA 6: PROFIL SAYA -->
+          <section id="page-profile" class="page-view hidden space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+              <div class="bg-white rounded-2xl p-6 border border-pink-100 shadow-sm space-y-4">
+                <div class="flex flex-col items-center text-center space-y-3">
+                  <div id="profilePhotoBox"
+                    class="w-24 h-24 rounded-full bg-rose-100 text-rose-700 font-bold text-2xl flex items-center justify-center overflow-hidden border-2 border-pink-200">
+                    U
+                  </div>
+                  <div>
+                    <h3 id="profileDisplayHeading" class="text-base font-bold text-rose-950">Pengguna</h3>
+                    <p id="profileIdentitySub" class="text-xs text-rose-900/65">-</p>
+                    <p id="profileJoinedDate" class="text-[11px] text-rose-900/55 mt-0.5">Bergabung: -</p>
+                  </div>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-pink-100">
+                  <label class="block text-xs font-medium text-rose-950">Foto Profil</label>
+                  <input id="photoFileInput" type="file" accept="image/*"
+                    class="block w-full text-xs text-rose-900/80 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-pink-100 file:text-rose-700 hover:file:bg-pink-200 cursor-pointer" />
+                  <button id="removePhotoBtn" type="button"
+                    class="w-full text-xs font-medium py-2 rounded-xl border border-pink-200 hover:bg-pink-50 text-rose-800 transition">
+                    ✕
+                  </button>
+                </div>
+
+                <form id="profileForm" class="space-y-3 pt-2 border-t border-pink-100">
+                  <div>
+                    <label class="block text-xs font-medium text-rose-950 mb-1">Nama</label>
+                    <input id="profileNameInput" type="text" required
+                      class="w-full px-3 py-2 text-xs rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+                  </div>
+                  <button type="submit"
+                    class="w-full text-xs font-semibold py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white transition">
+                    Simpan
+                  </button>
+                </form>
+              </div>
+
+              <div class="lg:col-span-2 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="bg-white rounded-2xl p-5 border border-pink-100 shadow-sm">
+                    <p class="text-xs text-rose-900/65">Durasi</p>
+                    <p id="profileUsageDuration" class="text-lg font-bold text-rose-600 mt-1">Hari ke-1</p>
+                    <p id="profileUsageSub" class="text-[11px] text-rose-900/60 mt-0.5">1d</p>
+                  </div>
+
+                  <div class="bg-white rounded-2xl p-5 border border-pink-100 shadow-sm">
+                    <p class="text-xs text-rose-900/65">Total</p>
+                    <p id="profileTotalSaved" class="text-lg font-bold text-rose-950 mt-1">Rp 0</p>
+                    <p id="profileBoxSummaryText" class="text-[11px] text-rose-900/60 mt-0.5">0 • 0x</p>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 border border-pink-100 shadow-sm space-y-3">
+                  <div id="profileSavedItemsList" class="divide-y divide-pink-100"></div>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-pink-100 z-20 grid grid-cols-5 text-[10px]">
+      <button id="mobNavBoxes" type="button" data-page="boxes" class="nav-btn py-2.5 font-semibold text-rose-600">Kotak</button>
+      <button id="mobNavHistory" type="button" data-page="history" class="nav-btn py-2.5 font-medium text-rose-900/70">Riwayat</button>
+      <button id="mobNavPricing" type="button" data-page="pricing" class="nav-btn py-2.5 font-medium text-rose-900/70">PRO</button>
+      <button id="mobNavChat" type="button" data-page="chat" class="nav-btn py-2.5 font-medium text-rose-900/70">Chat</button>
+      <button id="mobNavProfile" type="button" data-page="profile" class="nav-btn py-2.5 font-medium text-rose-900/70">Profil</button>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: BUAT KOTAK TABUNGAN BARU                          -->
+  <!-- ========================================================= -->
+  <div id="createBoxModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-30">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-pink-100 shadow-lg space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="createBoxModalTitle" class="text-base font-bold text-rose-950">Tambah Kotak Tabungan</h3>
+        <button id="closeCreateBoxBtn" type="button" class="text-sm text-rose-900/60 hover:text-rose-950">✕</button>
+      </div>
+
+      <form id="createBoxForm" class="space-y-3.5">
+        <div>
+          <label id="boxNameLabel" class="block text-xs font-medium text-rose-950 mb-1">Nama Kotak / Kebutuhan</label>
+          <input id="boxName" type="text" required placeholder="Contoh: Sandal atau HP"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+        </div>
+
+        <div>
+          <label id="boxCategoryLabel" class="block text-xs font-medium text-rose-950 mb-1">Kategori Kebutuhan</label>
+          <select id="boxCategory"
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-pink-200 bg-white text-rose-950 focus:outline-none focus:border-rose-400">
+            <option value="Belanja & Gaya">Belanja &amp; Gaya</option>
+            <option value="Gadget & Elektronik">Gadget &amp; Elektronik</option>
+            <option value="Pendidikan & Karier">Pendidikan &amp; Karier</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <div>
+          <label id="boxTargetLabel" class="block text-xs font-medium text-rose-950 mb-1">Harga Penuh / Target</label>
+          <input id="boxTarget" type="text" inputmode="numeric" required placeholder="500000"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" data-target="150000" class="quick-target text-[11px] px-2.5 py-1 rounded-lg bg-pink-100 hover:bg-pink-200 text-rose-700 font-medium">Rp 150.000</button>
+            <button type="button" data-target="500000" class="quick-target text-[11px] px-2.5 py-1 rounded-lg bg-pink-100 hover:bg-pink-200 text-rose-700 font-medium">Rp 500.000</button>
+            <button type="button" data-target="1500000" class="quick-target text-[11px] px-2.5 py-1 rounded-lg bg-pink-100 hover:bg-pink-200 text-rose-700 font-medium">Rp 1.500.000</button>
+            <button type="button" data-target="3000000" class="quick-target text-[11px] px-2.5 py-1 rounded-lg bg-pink-100 hover:bg-pink-200 text-rose-700 font-medium">Rp 3.000.000</button>
+          </div>
+          <p id="boxTargetPreview" class="text-xs text-rose-600 font-semibold mt-2">Rp 0</p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancelCreateBoxBtn" type="button" class="text-xs font-medium px-4 py-2 rounded-xl border border-pink-200 text-rose-800 hover:bg-pink-50">
+            Batal
+          </button>
+          <button type="submit" class="text-xs font-semibold px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white">
+            Buat Kotak
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: ISI UANG KE KOTAK (DARI DALAM DETAIL KOTAK)      -->
+  <!-- ========================================================= -->
+  <div id="topUpModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-30">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-pink-100 shadow-lg space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="topUpTitle" class="text-base font-bold text-rose-950">Isi Kotak Tabungan</h3>
+        <button id="closeTopUpBtn" type="button" class="text-sm text-rose-900/60 hover:text-rose-950">✕</button>
+      </div>
+
+      <form id="topUpForm" class="space-y-3.5">
+        <input id="topUpBoxId" type="hidden" />
+        <div>
+          <label class="block text-xs font-medium text-rose-950 mb-1">Nominal</label>
+          <input id="topUpAmount" type="text" inputmode="numeric" required placeholder="5000"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" data-amount="5000" class="quick-amt text-[11px] px-2.5 py-1 rounded-lg bg-pink-100 hover:bg-pink-200 text-rose-700 font-medium">+ Rp 5.000</button>
+            <button type="button" data-amount="10000" class="quick-amt text-[11px] px-2.5 py-1 rounded-lg bg-pink-100 hover:bg-pink-200 text-rose-700 font-medium">+ Rp 10.000</button>
+            <button type="button" data-amount="30000" class="quick-amt text-[11px] px-2.5 py-1 rounded-lg bg-pink-100 hover:bg-pink-200 text-rose-700 font-medium">+ Rp 30.000</button>
+            <button type="button" data-amount="50000" class="quick-amt text-[11px] px-2.5 py-1 rounded-lg bg-pink-100 hover:bg-pink-200 text-rose-700 font-medium">+ Rp 50.000</button>
+          </div>
+          <p id="topUpPreview" class="text-xs text-rose-600 font-semibold mt-2">+ Rp 0</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-rose-950 mb-1">Catatan</label>
+          <input id="topUpNote" type="text" placeholder="Setoran"
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancelTopUpBtn" type="button" class="text-xs font-medium px-4 py-2 rounded-xl border border-pink-200 text-rose-800 hover:bg-pink-50">
+            Batal
+          </button>
+          <button type="submit" class="text-xs font-semibold px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white">
+            Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LOGIKA APLIKASI                                           -->
+  <!-- ========================================================= -->
+  <script>
+    const FREE_BOX_LIMIT = 3;
+    const MAX_ADMINS = 3;
+    const DEFAULT_ADMIN = {
+      name: 'Admin Utama',
+      email: 'admin@tabungtarget.id',
+      password: 'admin123'
+    };
+
+    const LANG_KEY = 'tabungtarget_boxes_v11_lang';
+    const SESSION_KEY = 'tabungtarget_boxes_v11_session';
+    const SAVED_CRED_KEY = 'tabungtarget_boxes_v11_saved_cred';
+    const ADMIN_SESSION_KEY = 'tabungtarget_boxes_v11_admin';
+    const ADMIN_ACCOUNTS_KEY = 'tabungtarget_boxes_v11_admin_accounts';
+    const USERS_KEY = 'tabungtarget_boxes_v11_users';
+    const ADMIN_MSGS_KEY = 'tabungtarget_boxes_v11_admin_msgs';
+    const CHAT_THREADS_KEY = 'tabungtarget_boxes_v11_chat_threads';
+
+    const I18N = {
+      id: {
+        heroTitle: 'Wujudkan kebutuhanmu lewat kotak tabungan yang terukur dan konsisten.',
+        heroDesc: 'Isi biodata cukup satu kali di awal. Selama kamu belum klik Keluar, aplikasi langsung terbuka ke halaman kotak tabunganmu.',
+        heroPlanTitle: 'Paket Gratis & TabungTarget PRO',
+        heroPlanDesc: 'Gratis hingga 3 kotak aktif • PRO Rp15.000/bulan untuk kotak tak terbatas.',
+        welcomeBadge: 'Selamat Datang',
+        adminBtn: 'Akun Admin',
+        tabLogin: 'Masuk Akun',
+        tabRegister: 'Daftar Baru (1x Awal)',
+        loginHelper: 'Sudah pernah daftar? Cukup masukkan Nama dan Kata Sandi saja.',
+        loginNameLabel: 'Nama Pengguna',
+        loginNamePh: 'Ketik nama kamu',
+        loginPassLabel: 'Kata Sandi',
+        loginPassPh: 'Ketik kata sandi',
+        rememberPass: 'Simpan nama & kata sandi untuk masuk berikutnya',
+        loginSubmit: 'Masuk ke Tabungan',
+        noAccountYet: 'Belum pernah daftar sebelumnya?',
+        switchToReg: 'Isi Daftar Baru dulu',
+        regHelper: 'Pengguna baru cukup isi data ini satu kali di awal saja.',
+        regNameLabel: 'Nama Lengkap',
+        regEmailLabel: 'Email',
+        regStatusLabel: 'Status',
+        regAgeLabel: 'Usia (Tahun)',
+        regPassLabel: 'Kata Sandi',
+        regRemember: 'Simpan kata sandi & tetap masuk sampai saya klik Keluar',
+        regSubmit: 'Daftar & Buka Halaman Tabungan',
+        regOnceNote: 'Cukup 1 kali di awal',
+        fillSample: 'Isi Contoh Data',
+        sidebarTagline: 'Kotak Tabungan Fleksibel',
+        navBoxes: 'Kotak Tabungan',
+        navHistory: 'Riwayat Masuk',
+        navPricing: 'Daftar & Bayar PRO',
+        navChat: 'Chat Admin',
+        navProfile: 'Profil Saya',
+        mobBoxes: 'Kotak',
+        mobHistory: 'Riwayat',
+        mobPricing: 'PRO',
+        mobChat: 'Chat',
+        mobProfile: 'Profil',
+        clearBtn: 'Kosongkan',
+        logoutBtn: 'Keluar',
+        addBoxBtn: '+ Tambah Kotak',
+        filterAll: 'Semua',
+        filterActive: 'Berjalan',
+        filterDone: 'Tercapai',
+        searchPh: 'Cari nama kotak...',
+        sortNewest: 'Urutan: Terbaru',
+        sortProgress: 'Progres Tertinggi',
+        sortRemaining: 'Sisa Terkecil',
+        pageTitles: {
+          boxes: { title: 'Kotak Tabungan', subtitle: 'Klik masuk ke kotak untuk menabung • Gratis maks 3 • PRO tak terbatas' },
+          detail: { title: 'Detail Kotak', subtitle: 'Target, sisa, tabungan, dan riwayat masuk kotak' },
+          history: { title: 'Riwayat Masuk', subtitle: 'Setoran masuk ke kotak tabungan' },
+          pricing: { title: 'Daftar & Bayar PRO', subtitle: 'Bayar lewat QR / metode bayar lalu tunggu konfirmasi admin' },
+          chat: { title: 'Chat Admin', subtitle: 'Tanya jawab seputar aplikasi TabungTarget' },
+          profile: { title: 'Profil Saya', subtitle: 'Profil, durasi pakai, dan tabungan' }
+        }
+      },
+      th: {
+        heroTitle: 'บรรลุเป้าหมายของคุณด้วยกล่องออมเงินที่ชัดเจนและทำได้ต่อเนื่อง',
+        heroDesc: 'กรอกข้อมูลเพียงครั้งเดียวตอนเริ่มต้น ตราบใดที่ยังไม่กดออก ระบบจะเปิดหน้ากล่องออมเงินให้ทันที',
+        heroPlanTitle: 'แพ็กเกจฟรี และ TabungTarget PRO',
+        heroPlanDesc: 'ฟรีสูงสุด 3 กล่อง • PRO 15,000 IDR/เดือน สร้างกล่องได้ไม่จำกัด',
+        welcomeBadge: 'ยินดีต้อนรับ',
+        adminBtn: 'บัญชีแอดมิน',
+        tabLogin: 'เข้าสู่ระบบ',
+        tabRegister: 'สมัครใหม่ (ครั้งเดียว)',
+        loginHelper: 'เคยสมัครแล้วหรือยัง? กรอกแค่ ชื่อ และ รหัสผ่าน ก็เข้าได้เลย',
+        loginNameLabel: 'ชื่อผู้ใช้',
+        loginNamePh: 'พิมพ์ชื่อของคุณ',
+        loginPassLabel: 'รหัสผ่าน',
+        loginPassPh: 'พิมพ์รหัสผ่าน',
+        rememberPass: 'บันทึกชื่อและรหัสผ่านสำหรับการเข้าสู่ระบบครั้งถัดไป',
+        loginSubmit: 'เข้าสู่กล่องออมเงิน',
+        noAccountYet: 'ยังไม่มีบัญชีใช่ไหม?',
+        switchToReg: 'สมัครใหม่ก่อน',
+        regHelper: 'ผู้ใช้ใหม่กรอกข้อมูลนี้ เพียงครั้งเดียวตอนเริ่มต้น เท่านั้น',
+        regNameLabel: 'ชื่อ-นามสกุล',
+        regEmailLabel: 'อีเมล',
+        regStatusLabel: 'สถานะ',
+        regAgeLabel: 'อายุ (ปี)',
+        regPassLabel: 'รหัสผ่าน',
+        regRemember: 'บันทึกรหัสผ่านและคงสถานะเข้าสู่ระบบจนกว่าจะกดออก',
+        regSubmit: 'สมัครและเปิดหน้ากล่องออมเงิน',
+        regOnceNote: 'กรอกเพียงครั้งเดียวตอนเริ่ม',
+        fillSample: 'กรอกข้อมูลตัวอย่าง',
+        sidebarTagline: 'กล่องออมเงินยืดหยุ่น',
+        navBoxes: 'กล่องออมเงิน',
+        navHistory: 'ประวัติการฝาก',
+        navPricing: 'สมัครและชำระ PRO',
+        navChat: 'แชทแอดมิน',
+        navProfile: 'โปรไฟล์ของฉัน',
+        mobBoxes: 'กล่อง',
+        mobHistory: 'ประวัติ',
+        mobPricing: 'PRO',
+        mobChat: 'แชท',
+        mobProfile: 'โปรไฟล์',
+        clearBtn: 'ล้างกล่อง',
+        logoutBtn: 'ออกจากระบบ',
+        addBoxBtn: '+ เพิ่มกล่อง',
+        filterAll: 'ทั้งหมด',
+        filterActive: 'กำลังออม',
+        filterDone: 'ครบเป้า',
+        searchPh: 'ค้นหาชื่อกล่อง...',
+        sortNewest: 'เรียง: ล่าสุด',
+        sortProgress: 'ความคืบหน้าสูงสุด',
+        sortRemaining: 'ยอดคงเหลือน้อยสุด',
+        pageTitles: {
+          boxes: { title: 'กล่องออมเงิน', subtitle: 'กดเข้ากล่องก่อนจึงฝากเงินได้ • ฟรี 3 กล่อง • PRO ไม่จำกัด' },
+          detail: { title: 'รายละเอียดกล่อง', subtitle: 'เป้าหมาย ยอดคงเหลือ และประวัติการฝาก' },
+          history: { title: 'ประวัติการฝาก', subtitle: 'รายการฝากเงินของทุกกล่อง' },
+          pricing: { title: 'สมัครและชำระ PRO', subtitle: 'ชำระผ่าน QR และรอแอดมินยืนยันก่อนเปิดใช้งาน VIP PRO' },
+          chat: { title: 'แชทแอดมิน', subtitle: 'สอบถามเฉพาะเรื่องการใช้งานแอป' },
+          profile: { title: 'โปรไฟล์ของฉัน', subtitle: 'โปรไฟล์ ระยะเวลาใช้งาน และเงินออม' }
+        }
+      },
+      en: {
+        heroTitle: 'Reach your goals with clear, consistent savings boxes.',
+        heroDesc: 'Fill in your details once at the start. Until you click Log Out, the app opens straight to your savings boxes.',
+        heroPlanTitle: 'Free Plan & TabungTarget PRO',
+        heroPlanDesc: 'Free up to 3 active boxes • PRO Rp15,000/month for unlimited boxes.',
+        welcomeBadge: 'Welcome',
+        adminBtn: 'Admin Account',
+        tabLogin: 'Sign In',
+        tabRegister: 'New Sign Up (Once)',
+        loginHelper: 'Already signed up? Just enter your Name and Password.',
+        loginNameLabel: 'User Name',
+        loginNamePh: 'Type your name',
+        loginPassLabel: 'Password',
+        loginPassPh: 'Type your password',
+        rememberPass: 'Save name & password for next sign-in',
+        loginSubmit: 'Enter Savings Boxes',
+        noAccountYet: 'First time here?',
+        switchToReg: 'Fill New Sign Up first',
+        regHelper: 'New users only fill this in once at the beginning.',
+        regNameLabel: 'Full Name',
+        regEmailLabel: 'Email',
+        regStatusLabel: 'Status',
+        regAgeLabel: 'Age (Years)',
+        regPassLabel: 'Password',
+        regRemember: 'Save password & stay signed in until I click Log Out',
+        regSubmit: 'Sign Up & Open Savings Boxes',
+        regOnceNote: 'Only once at the start',
+        fillSample: 'Fill Sample Data',
+        sidebarTagline: 'Flexible Savings Boxes',
+        navBoxes: 'Savings Boxes',
+        navHistory: 'Deposit History',
+        navPricing: 'Join & Pay PRO',
+        navChat: 'Admin Chat',
+        navProfile: 'My Profile',
+        mobBoxes: 'Boxes',
+        mobHistory: 'History',
+        mobPricing: 'PRO',
+        mobChat: 'Chat',
+        mobProfile: 'Profile',
+        clearBtn: 'Clear All',
+        logoutBtn: 'Log Out',
+        addBoxBtn: '+ Add Box',
+        filterAll: 'All',
+        filterActive: 'In Progress',
+        filterDone: 'Completed',
+        searchPh: 'Search box name...',
+        sortNewest: 'Sort: Newest',
+        sortProgress: 'Highest Progress',
+        sortRemaining: 'Smallest Remaining',
+        pageTitles: {
+          boxes: { title: 'Savings Boxes', subtitle: 'Open a box first to deposit • Free up to 3 • PRO unlimited' },
+          detail: { title: 'Box Details', subtitle: 'Target, remaining, deposits, and log' },
+          history: { title: 'Deposit History', subtitle: 'Deposits across your boxes' },
+          pricing: { title: 'Join & Pay PRO', subtitle: 'Pay via QR & wait for admin confirmation before VIP PRO activates' },
+          chat: { title: 'Admin Chat', subtitle: 'App-related questions with admin' },
+          profile: { title: 'My Profile', subtitle: 'Profile, usage time, and savings' }
+        }
+      }
+    };
+
+    let currentLang = localStorage.getItem(LANG_KEY) || 'id';
+    if (!I18N[currentLang]) currentLang = 'id';
+
+    function t() {
+      return I18N[currentLang] || I18N.id;
+    }
+
+    function applyLanguageUI() {
+      const dict = t();
+      document.documentElement.lang = currentLang;
+
+      document.getElementById('heroTitleText').textContent = dict.heroTitle;
+      document.getElementById('heroDescText').textContent = dict.heroDesc;
+      document.getElementById('heroPlanTitle').textContent = dict.heroPlanTitle;
+      document.getElementById('heroPlanDesc').textContent = dict.heroPlanDesc;
+      document.getElementById('welcomeBadgeText').textContent = dict.welcomeBadge;
+      document.getElementById('openAdminLoginBtn').textContent = dict.adminBtn;
+      document.getElementById('tabLoginBtn').textContent = dict.tabLogin;
+      document.getElementById('tabRegisterBtn').textContent = dict.tabRegister;
+
+      document.getElementById('loginHelperText').textContent = dict.loginHelper;
+      document.getElementById('loginNameLabel').textContent = dict.loginNameLabel;
+      document.getElementById('loginName').placeholder = dict.loginNamePh;
+      document.getElementById('loginPassLabel').textContent = dict.loginPassLabel;
+      document.getElementById('loginPassword').placeholder = dict.loginPassPh;
+      document.getElementById('rememberPassText').textContent = dict.rememberPass;
+      document.getElementById('loginSubmitBtn').textContent = dict.loginSubmit;
+      document.getElementById('noAccountYetText').textContent = dict.noAccountYet;
+      document.getElementById('switchToRegLink').textContent = dict.switchToReg;
+
+      document.getElementById('regHelperText').textContent = dict.regHelper;
+      document.getElementById('regNameLabel').textContent = dict.regNameLabel;
+      document.getElementById('regEmailLabel').textContent = dict.regEmailLabel;
+      document.getElementById('regStatusLabel').textContent = dict.regStatusLabel;
+      document.getElementById('regAgeLabel').textContent = dict.regAgeLabel;
+      document.getElementById('regPassLabel').textContent = dict.regPassLabel;
+      document.getElementById('regRememberText').textContent = dict.regRemember;
+      document.getElementById('regSubmitBtn').textContent = dict.regSubmit;
+      document.getElementById('regOnceNote').textContent = dict.regOnceNote;
+      document.getElementById('fillSampleUserBtn').textContent = dict.fillSample;
+
+      document.getElementById('sidebarTagline').textContent = dict.sidebarTagline;
+      document.getElementById('navBoxesBtn').textContent = dict.navBoxes;
+      document.getElementById('navHistoryBtn').textContent = dict.navHistory;
+      document.getElementById('navPricingBtn').textContent = dict.navPricing;
+      document.getElementById('navChatBtn').textContent = dict.navChat;
+      document.getElementById('navProfileBtn').textContent = dict.navProfile;
+
+      document.getElementById('mobNavBoxes').textContent = dict.mobBoxes;
+      document.getElementById('mobNavHistory').textContent = dict.mobHistory;
+      document.getElementById('mobNavPricing').textContent = dict.mobPricing;
+      document.getElementById('mobNavChat').textContent = dict.mobChat;
+      document.getElementById('mobNavProfile').textContent = dict.mobProfile;
+
+      document.getElementById('clearBoxesBtn').textContent = dict.clearBtn;
+      document.getElementById('logoutBtn').textContent = dict.logoutBtn;
+      document.getElementById('mobileLogoutBtn').textContent = dict.logoutBtn;
+      document.getElementById('openCreateBoxBtn').textContent = dict.addBoxBtn;
+
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      if (filterBtns[0]) filterBtns[0].textContent = dict.filterAll;
+      if (filterBtns[1]) filterBtns[1].textContent = dict.filterActive;
+      if (filterBtns[2]) filterBtns[2].textContent = dict.filterDone;
+
+      document.getElementById('searchBoxInput').placeholder = dict.searchPh;
+      document.getElementById('sortNewestOpt').textContent = dict.sortNewest;
+      document.getElementById('sortProgressOpt').textContent = dict.sortProgress;
+      document.getElementById('sortRemainingOpt').textContent = dict.sortRemaining;
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        const isSel = btn.getAttribute('data-lang') === currentLang;
+        const isCompact = btn.classList.contains('py-1');
+        if (isCompact) {
+          btn.className = isSel
+            ? 'lang-btn py-1 rounded-lg text-[11px] font-semibold bg-rose-500 text-white'
+            : 'lang-btn py-1 rounded-lg text-[11px] font-medium bg-pink-50 text-rose-800';
+        } else {
+          btn.className = isSel
+            ? 'lang-btn py-1.5 rounded-xl text-xs font-semibold bg-rose-500 text-white transition'
+            : 'lang-btn py-1.5 rounded-xl text-xs font-medium text-rose-800 hover:bg-pink-100 transition';
+        }
+      });
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentLang = btn.getAttribute('data-lang') || 'id';
+        localStorage.setItem(LANG_KEY, currentLang);
+        applyLanguageUI();
+        renderAll();
+        showToast(currentLang.toUpperCase());
+      });
+    });
+
+    function parseDigits(val) {
+      const digitsOnly = String(val || '').replace(/\D+/g, '');
+      return digitsOnly ? Number(digitsOnly) : 0;
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Math.max(0, Math.round(num)).toLocaleString('id-ID');
+    }
+
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function nowTimestampLabel() {
+      return new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function loadAdminAccounts() {
+      try {
+        const raw = localStorage.getItem(ADMIN_ACCOUNTS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.slice(0, MAX_ADMINS);
+          }
+        }
+      } catch (e) {}
+      return [{ ...DEFAULT_ADMIN }];
+    }
+
+    let adminAccounts = loadAdminAccounts();
+
+    function saveAdminAccounts() {
+      localStorage.setItem(ADMIN_ACCOUNTS_KEY, JSON.stringify(adminAccounts.slice(0, MAX_ADMINS)));
+    }
+
+    let activeAdminEmail = localStorage.getItem(ADMIN_SESSION_KEY) || '';
+
+    function getActiveAdmin() {
+      if (!activeAdminEmail) return null;
+      return adminAccounts.find((a) => a.email.toLowerCase() === activeAdminEmail.toLowerCase()) || null;
+    }
+
+    function getUsageInfo(joinedDateStr) {
+      const startStr = joinedDateStr || todayISO();
+      const start = new Date(startStr + 'T00:00:00');
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const diffDays = Math.max(1, Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1);
+
+      let label = diffDays === 1 ? 'Hari ke-1' : diffDays + ' Hari';
+      if (diffDays >= 30) {
+        const months = Math.floor(diffDays / 30);
+        const remDays = diffDays % 30;
+        label = remDays > 0 ? `${months} Bulan ${remDays} Hari` : `${months} Bulan`;
+      } else if (diffDays >= 7) {
+        const weeks = Math.floor(diffDays / 7);
+        const remDays = diffDays % 7;
+        label = remDays > 0 ? `${weeks} Minggu ${remDays} Hari` : `${weeks} Minggu`;
+      }
+
+      return { label, diffDays, startStr };
+    }
+
+    function getInitials(name) {
+      const clean = String(name || 'U').trim();
+      return clean ? clean.charAt(0).toUpperCase() : 'U';
+    }
+
+    function renderAvatarElement(el, user) {
+      if (!el || !user) return;
+      if (user.photoData) {
+        el.innerHTML = `<img src="${user.photoData}" alt="Foto Profil" class="w-full h-full object-cover" />`;
+      } else {
+        el.textContent = getInitials(user.name);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function createUserRecord(name, email, status, age, password) {
+      return {
+        name: name || 'Pengguna',
+        email: email || '-',
+        status: status || 'Umum',
+        age: age || '-',
+        password: password || '',
+        joinedDate: todayISO(),
+        loginCount: 1,
+        photoData: '',
+        activePage: 'boxes',
+        selectedBoxId: null,
+        isPro: false,
+        proPending: false,
+        proInfo: null,
+        boxes: []
+      };
+    }
+
+    function loadUsers() {
+      try {
+        const raw = localStorage.getItem(USERS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveUsers() {
+      localStorage.setItem(USERS_KEY, JSON.stringify(usersMap));
+    }
+
+    function loadAdminMessages() {
+      try {
+        const raw = localStorage.getItem(ADMIN_MSGS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveAdminMessages() {
+      localStorage.setItem(ADMIN_MSGS_KEY, JSON.stringify(adminMessages));
+    }
+
+    function loadChatThreads() {
+      try {
+        const raw = localStorage.getItem(CHAT_THREADS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveChatThreads() {
+      localStorage.setItem(CHAT_THREADS_KEY, JSON.stringify(chatThreads));
+    }
+
+    let usersMap = loadUsers();
+    let adminMessages = loadAdminMessages();
+    let chatThreads = loadChatThreads();
+    let currentKey = localStorage.getItem(SESSION_KEY) || '';
+    let selectedAdminChatKey = '';
+
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let activeSort = 'newest';
+
+    function isAppRelatedQuestion(text) {
+      const q = String(text || '').toLowerCase();
+      const appKeywords = [
+        'kotak', 'tabung', 'nabung', 'target', 'pro', 'vip', 'gratis', 'free',
+        'bayar', 'qr', 'qris', 'transfer', 'e-wallet', 'riwayat', 'setor', 'masuk',
+        'akun', 'login', 'masuk akun', 'daftar', 'sandi', 'password', 'profil',
+        'foto', 'bahasa', 'indonesia', 'thailand', 'thai', 'english', 'admin',
+        'aplikasi', 'fitur', 'filter', 'hapus', 'kosongkan', 'keluar', 'detail'
+      ];
+      return appKeywords.some((kw) => q.includes(kw));
+    }
+
+    function generateAdminAutoReply(questionText) {
+      const q = String(questionText || '').toLowerCase();
+      if (q.includes('pro') || q.includes('vip') || q.includes('qr') || q.includes('bayar')) {
+        return 'Untuk paket PRO (Rp15.000/bulan), scan QR atau pilih metode bayar lalu klik Kirim Pembayaran PRO. Setelah admin menyetujui pembayaran, akunmu otomatis aktif ke VIP PRO.';
+      }
+      if (q.includes('kotak') || q.includes('nabung') || q.includes('detail')) {
+        return 'Untuk menabung, klik masuk ke kotak tabungan terlebih dahulu lalu tekan tombol tabung di dalam detail kotak tersebut.';
+      }
+      if (q.includes('gratis') || q.includes('3')) {
+        return 'Paket Gratis mendukung maksimal 3 kotak tabungan aktif.';
+      }
+      if (q.includes('bahasa') || q.includes('thai') || q.includes('english')) {
+        return 'Aplikasi mendukung 3 bahasa: Indonesia, Thailand (ไทย), dan English.';
+      }
+      return 'Pesan terkait aplikasi sudah diterima admin.';
+    }
+
+    function appendChatMessage(userKey, sender, text) {
+      if (!userKey) return;
+      if (!Array.isArray(chatThreads[userKey])) {
+        chatThreads[userKey] = [
+          {
+            sender: 'admin',
+            text: 'Halo! Silakan tanyakan apa saja terkait fitur aplikasi TabungTarget.',
+            time: nowTimestampLabel()
+          }
+        ];
+      }
+      chatThreads[userKey].push({
+        sender,
+        text,
+        time: nowTimestampLabel()
+      });
+      saveChatThreads();
+    }
+
+    function pushProMessageToAdmin(user, holder, months, method, total) {
+      adminMessages.push({
+        id: 'pro-msg-' + Date.now(),
+        userKey: currentKey,
+        holderName: holder,
+        userEmail: user.email || '-',
+        userStatus: user.status || '-',
+        months,
+        method,
+        total,
+        sentAt: nowTimestampLabel(),
+        status: 'Menunggu Pembayaran / Verifikasi'
+      });
+      saveAdminMessages();
+    }
+
+    // Admin menyetujui pembayaran -> barulah akun pengguna naik ke VIP PRO
+    window.approveProPayment = function(msgId) {
+      const msg = adminMessages.find((m) => m.id === msgId);
+      if (!msg) return;
+      msg.status = 'VIP PRO Aktif';
+      if (msg.userKey && usersMap[msg.userKey]) {
+        usersMap[msg.userKey].isPro = true;
+        usersMap[msg.userKey].proPending = false;
+        saveUsers();
+      }
+      saveAdminMessages();
+      renderAdminDashboard();
+      showToast('VIP PRO');
+    };
+
+    window.revokeUserProFromAdmin = function(userKey, msgId) {
+      if (userKey && usersMap[userKey]) {
+        usersMap[userKey].isPro = false;
+        usersMap[userKey].proPending = false;
+        saveUsers();
+      }
+      if (msgId) {
+        adminMessages = adminMessages.filter((m) => m.id !== msgId);
+        saveAdminMessages();
+      }
+      renderAdminDashboard();
+      showToast('✓');
+    };
+
+    window.deleteAdminAccount = function(email) {
+      if (adminAccounts.length <= 1) {
+        return;
+      }
+      adminAccounts = adminAccounts.filter((a) => a.email.toLowerCase() !== email.toLowerCase());
+      saveAdminAccounts();
+      if (activeAdminEmail && activeAdminEmail.toLowerCase() === email.toLowerCase()) {
+        activeAdminEmail = adminAccounts[0].email;
+        localStorage.setItem(ADMIN_SESSION_KEY, activeAdminEmail);
+      }
+      renderAdminDashboard();
+    };
+
+    function setSession(key) {
+      currentKey = key || '';
+      if (currentKey) localStorage.setItem(SESSION_KEY, key);
+      else localStorage.removeItem(SESSION_KEY);
+    }
+
+    function saveRememberedCredentials(name, password, shouldSave) {
+      if (shouldSave && name) {
+        localStorage.setItem(SAVED_CRED_KEY, JSON.stringify({ name, password }));
+      } else {
+        localStorage.removeItem(SAVED_CRED_KEY);
+      }
+    }
+
+    function prefillSavedCredentials() {
+      try {
+        const raw = localStorage.getItem(SAVED_CRED_KEY);
+        if (!raw) return;
+        const cred = JSON.parse(raw);
+        if (cred && cred.name) {
+          document.getElementById('loginName').value = cred.name;
+          document.getElementById('loginPassword').value = cred.password || '';
+          document.getElementById('rememberPasswordCheck').checked = true;
+        }
+      } catch (e) {}
+    }
+
+    function getUser() {
+      if (!currentKey) return null;
+      return usersMap[currentKey] || null;
+    }
+
+    const tabLoginBtn = document.getElementById('tabLoginBtn');
+    const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+    const userLoginForm = document.getElementById('userLoginForm');
+    const userRegisterForm = document.getElementById('userRegisterForm');
+
+    function showAuthTab(mode) {
+      const isLogin = mode === 'login';
+      userLoginForm.classList.toggle('hidden', !isLogin);
+      userRegisterForm.classList.toggle('hidden', isLogin);
+
+      tabLoginBtn.className = isLogin
+        ? 'py-2 rounded-xl text-xs font-semibold bg-rose-500 text-white transition'
+        : 'py-2 rounded-xl text-xs font-medium text-rose-800 hover:bg-pink-100 transition';
+      tabRegisterBtn.className = !isLogin
+        ? 'py-2 rounded-xl text-xs font-semibold bg-rose-500 text-white transition'
+        : 'py-2 rounded-xl text-xs font-medium text-rose-800 hover:bg-pink-100 transition';
+
+      if (isLogin) prefillSavedCredentials();
+    }
+
+    tabLoginBtn.addEventListener('click', () => showAuthTab('login'));
+    tabRegisterBtn.addEventListener('click', () => showAuthTab('register'));
+    document.getElementById('switchToRegLink').addEventListener('click', () => showAuthTab('register'));
+
+    const adminTabLoginBtn = document.getElementById('adminTabLoginBtn');
+    const adminTabRegisterBtn = document.getElementById('adminTabRegisterBtn');
+    const adminLoginForm = document.getElementById('adminLoginForm');
+    const adminRegisterForm = document.getElementById('adminRegisterForm');
+
+    function refreshAdminModalQuotaUI() {
+      const count = adminAccounts.length;
+      const isFull = count >= MAX_ADMINS;
+      document.getElementById('adminSlotBadge').textContent = `Kuota: ${count}/${MAX_ADMINS} Admin`;
+
+      const statusText = document.getElementById('adminRegStatusText');
+      const fieldsWrap = document.getElementById('adminRegFields');
+      const submitRegBtn = document.getElementById('submitAdminRegBtn');
+
+      if (isFull) {
+        statusText.innerHTML = `<span class="text-rose-600 font-semibold">Kuota penuh (${MAX_ADMINS}/${MAX_ADMINS} admin).</span>`;
+        fieldsWrap.classList.add('hidden');
+        submitRegBtn.classList.add('hidden');
+      } else {
+        statusText.innerHTML = `Maksimal <strong>${MAX_ADMINS} admin</strong> (${MAX_ADMINS - count} slot tersisa).`;
+        fieldsWrap.classList.remove('hidden');
+        submitRegBtn.classList.remove('hidden');
+      }
+    }
+
+    function showAdminModalTab(mode) {
+      const isLogin = mode === 'login';
+      adminLoginForm.classList.toggle('hidden', !isLogin);
+      adminRegisterForm.classList.toggle('hidden', isLogin);
+
+      adminTabLoginBtn.className = isLogin
+        ? 'py-1.5 rounded-lg text-xs font-semibold bg-rose-500 text-white transition'
+        : 'py-1.5 rounded-lg text-xs font-medium text-rose-800 hover:bg-pink-100 transition';
+      adminTabRegisterBtn.className = !isLogin
+        ? 'py-1.5 rounded-lg text-xs font-semibold bg-rose-500 text-white transition'
+        : 'py-1.5 rounded-lg text-xs font-medium text-rose-800 hover:bg-pink-100 transition';
+
+      refreshAdminModalQuotaUI();
+    }
+
+    adminTabLoginBtn.addEventListener('click', () => showAdminModalTab('login'));
+    adminTabRegisterBtn.addEventListener('click', () => showAdminModalTab('register'));
+
+    function updatePaymentGuide() {
+      const durSelect = document.getElementById('proDurationSelect');
+      const methodSelect = document.getElementById('proPaymentMethod');
+      const selectedOpt = durSelect.options[durSelect.selectedIndex];
+      const totalPrice = Number(selectedOpt.getAttribute('data-price') || 15000);
+      const method = methodSelect.value;
+
+      document.getElementById('paymentTotalLabel').textContent = 'Total Bayar: ' + formatRupiah(totalPrice);
+
+      if (method === 'Transfer Bank') {
+        document.getElementById('paymentInstructionText').textContent =
+          'Transfer sesuai nominal lalu klik Kirim Pembayaran PRO.';
+        document.getElementById('paymentTargetCode').textContent = 'BCA 7210-8899-41 • TabungTarget';
+      } else if (method === 'E-Wallet') {
+        document.getElementById('paymentInstructionText').textContent =
+          'Kirim saldo sesuai nominal lalu klik Kirim Pembayaran PRO.';
+        document.getElementById('paymentTargetCode').textContent = '0857-8910-2234 (DANA / GoPay / OVO)';
+      } else {
+        document.getElementById('paymentInstructionText').textContent =
+          'Scan QRIS lalu klik Kirim Pembayaran PRO.';
+        document.getElementById('paymentTargetCode').textContent = 'NMID: ID102688991100 • TabungTarget PRO';
+      }
+    }
+
+    function renderUserChat() {
+      const user = getUser();
+      if (!user || !currentKey) return;
+      if (!Array.isArray(chatThreads[currentKey])) {
+        chatThreads[currentKey] = [
+          {
+            sender: 'admin',
+            text: 'Halo! Silakan tanyakan apa saja terkait fitur aplikasi TabungTarget.',
+            time: nowTimestampLabel()
+          }
+        ];
+        saveChatThreads();
+      }
+
+      const threadEl = document.getElementById('userChatThread');
+      threadEl.innerHTML = chatThreads[currentKey].map((m) => {
+        const isUser = m.sender === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[82%] rounded-2xl px-3.5 py-2.5 text-xs ${isUser ? 'bg-rose-500 text-white' : 'bg-white border border-pink-100 text-rose-950'}">
+              <p class="font-semibold text-[10px] ${isUser ? 'text-white/85' : 'text-rose-600'} mb-0.5">
+                ${isUser ? user.name : 'Admin'} • ${m.time}
+              </p>
+              <p class="leading-relaxed">${m.text}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+      threadEl.scrollTop = threadEl.scrollHeight;
+    }
+
+    function renderAdminChatPanel() {
+      const entries = Object.entries(usersMap);
+      const selectEl = document.getElementById('adminChatUserSelect');
+      const threadEl = document.getElementById('adminChatThread');
+
+      if (entries.length === 0) {
+        selectEl.innerHTML = `<option value="">-</option>`;
+        threadEl.innerHTML = `<p class="text-xs text-rose-900/65">Belum ada akun pengguna.</p>`;
+        return;
+      }
+
+      if (!selectedAdminChatKey || !usersMap[selectedAdminChatKey]) {
+        selectedAdminChatKey = entries[0][0];
+      }
+
+      selectEl.innerHTML = entries.map(([k, u]) =>
+        `<option value="${k}" ${k === selectedAdminChatKey ? 'selected' : ''}>${u.name} (${u.status})</option>`
+      ).join('');
+
+      const msgs = chatThreads[selectedAdminChatKey] || [];
+      if (msgs.length === 0) {
+        threadEl.innerHTML = `<p class="text-xs text-rose-900/65">Belum ada pesan chat dengan pengguna ini.</p>`;
+        return;
+      }
+
+      threadEl.innerHTML = msgs.map((m) => {
+        const isAdmin = m.sender === 'admin';
+        return `
+          <div class="flex ${isAdmin ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[82%] rounded-2xl px-3.5 py-2.5 text-xs ${isAdmin ? 'bg-rose-500 text-white' : 'bg-white border border-pink-100 text-rose-950'}">
+              <p class="font-semibold text-[10px] ${isAdmin ? 'text-white/85' : 'text-rose-600'} mb-0.5">
+                ${isAdmin ? 'Admin' : usersMap[selectedAdminChatKey]?.name || 'Pengguna'} • ${m.time}
+              </p>
+              <p class="leading-relaxed">${m.text}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+      threadEl.scrollTop = threadEl.scrollHeight;
+    }
+
+    document.getElementById('adminChatUserSelect').addEventListener('change', (e) => {
+      selectedAdminChatKey = e.target.value;
+      renderAdminChatPanel();
+    });
+
+    document.getElementById('userChatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = getUser();
+      if (!user || !currentKey) return;
+      const inputEl = document.getElementById('userChatInput');
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      if (!isAppRelatedQuestion(text)) {
+        showToast('Hanya pertanyaan terkait aplikasi TabungTarget');
+        return;
+      }
+
+      appendChatMessage(currentKey, 'user', text);
+      appendChatMessage(currentKey, 'admin', generateAdminAutoReply(text));
+      inputEl.value = '';
+      renderUserChat();
+      showToast('✓');
+    });
+
+    document.getElementById('adminChatReplyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!selectedAdminChatKey) return;
+      const inputEl = document.getElementById('adminChatReplyInput');
+      const reply = inputEl.value.trim();
+      if (!reply) return;
+
+      appendChatMessage(selectedAdminChatKey, 'admin', reply);
+      inputEl.value = '';
+      renderAdminChatPanel();
+      showToast('✓');
+    });
+
+    function switchPage(page) {
+      const user = getUser();
+      if (!user) return;
+      user.activePage = page;
+      saveUsers();
+
+      document.querySelectorAll('.page-view').forEach((sec) => {
+        sec.classList.toggle('hidden', sec.id !== 'page-' + page);
+      });
+
+      const pageMetaMap = t().pageTitles;
+      const meta = pageMetaMap[page] || pageMetaMap.boxes;
+      document.getElementById('topPageTitle').textContent = meta.title;
+      document.getElementById('topPageSubtitle').textContent = meta.subtitle;
+
+      const activeNav = page === 'detail' ? 'boxes' : page;
+      document.querySelectorAll('aside .nav-btn').forEach((btn) => {
+        const isAct = btn.getAttribute('data-page') === activeNav;
+        btn.className = isAct
+          ? 'nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-rose-500 text-white transition'
+          : 'nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-medium text-rose-900/80 hover:bg-pink-50 transition';
+      });
+
+      document.querySelectorAll('nav.md\\:hidden .nav-btn').forEach((btn) => {
+        const isAct = btn.getAttribute('data-page') === activeNav;
+        btn.className = isAct
+          ? 'nav-btn py-2.5 font-semibold text-rose-600'
+          : 'nav-btn py-2.5 font-medium text-rose-900/70';
+      });
+
+      if (page === 'detail') renderDetail();
+      if (page === 'history') renderHistory();
+      if (page === 'pricing') {
+        document.getElementById('proHolderName').value = user.name;
+        updatePaymentGuide();
+      }
+      if (page === 'chat') renderUserChat();
+      if (page === 'profile') renderProfile();
+    }
+
+    function renderAdminDashboard() {
+      const activeAdmin = getActiveAdmin();
+      const allUsers = Object.values(usersMap);
+      const loggedInCount = allUsers.filter((u) => Number(u.loginCount || 0) > 0).length;
+      const mahasiswaCount = allUsers.filter((u) => u.status === 'Mahasiswa').length;
+      const pelajarCount = allUsers.filter((u) => u.status === 'Pelajar').length;
+
+      let dominantRole = 'Mahasiswa / Pelajar';
+      if (mahasiswaCount > pelajarCount && mahasiswaCount > 0) dominantRole = `Mahasiswa (${mahasiswaCount})`;
+      else if (pelajarCount > mahasiswaCount && pelajarCount > 0) dominantRole = `Pelajar (${pelajarCount})`;
+      else if (mahasiswaCount > 0 || pelajarCount > 0) dominantRole = `Mahasiswa (${mahasiswaCount}) & Pelajar (${pelajarCount})`;
+
+      document.getElementById('adminHeaderBadge').textContent =
+        `Admin: ${activeAdmin ? activeAdmin.name : 'Admin'} (${activeAdmin ? activeAdmin.email : ''})`;
+      document.getElementById('adminLoggedInAccountsCount').textContent = loggedInCount + ' Akun';
+      document.getElementById('adminTopRoleStat').textContent = dominantRole;
+      document.getElementById('adminRoleBreakdownStat').textContent =
+        `Mahasiswa: ${mahasiswaCount} • Pelajar: ${pelajarCount} • Lainnya: ${Math.max(0, allUsers.length - mahasiswaCount - pelajarCount)}`;
+      document.getElementById('adminProMessagesCount').textContent = adminMessages.length + ' Pesan';
+      document.getElementById('adminQuotaStat').textContent = `${adminAccounts.length} / ${MAX_ADMINS} Admin`;
+
+      const adminListEl = document.getElementById('adminAccountsList');
+      adminListEl.innerHTML = adminAccounts.map((acc, idx) => `
+        <div class="py-3 flex items-center justify-between gap-3 text-xs">
+          <div>
+            <p class="font-bold text-rose-950">Admin #${idx + 1}: ${acc.name}</p>
+            <p class="text-rose-900/65">Email: <strong>${acc.email}</strong></p>
+          </div>
+          ${adminAccounts.length > 1 ? `
+            <button type="button" onclick="deleteAdminAccount('${acc.email}')"
+              class="text-[11px] font-medium px-3 py-1.5 rounded-xl border border-pink-200 hover:bg-pink-50 text-rose-800 transition">
+              ✕
+            </button>
+          ` : `<span class="text-[11px] font-semibold text-rose-600">Utama</span>`}
+        </div>
+      `).join('');
+
+      const inboxEl = document.getElementById('adminProInbox');
+      if (adminMessages.length === 0) {
+        inboxEl.innerHTML = `<p class="py-4 text-xs text-rose-900/65">Belum ada pesan pendaftaran PRO masuk.</p>`;
+      } else {
+        inboxEl.innerHTML = adminMessages.slice().reverse().map((msg) => {
+          const isApproved = msg.status === 'VIP PRO Aktif';
+          return `
+            <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-rose-950 text-sm">${msg.holderName}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isApproved ? 'bg-rose-500 text-white' : 'bg-pink-100 text-rose-800'}">
+                    ${msg.status}
+                  </span>
+                </div>
+                <p class="text-rose-900/75">
+                  <strong>${msg.userStatus}</strong> • ${msg.months} bln • <strong>${msg.method}</strong> • <strong class="text-rose-600">${formatRupiah(msg.total)}</strong>
+                </p>
+                <p class="text-[11px] text-rose-900/55">${msg.sentAt}</p>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                ${!isApproved ? `
+                  <button type="button" onclick="approveProPayment('${msg.id}')"
+                    class="text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white transition">
+                    Aktifkan VIP
+                  </button>
+                ` : ''}
+                <button type="button" onclick="revokeUserProFromAdmin('${msg.userKey}', '${msg.id}')"
+                  class="text-[11px] font-medium px-3 py-1.5 rounded-xl border border-pink-200 hover:bg-pink-50 text-rose-800 transition">
+                  ✕
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const listEl = document.getElementById('adminUsersList');
+      if (allUsers.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 border border-pink-100 text-center text-xs text-rose-900/70">
+            Belum ada akun pengguna yang login.
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = allUsers.map((u) => `
+          <div class="bg-white rounded-2xl px-5 py-3.5 border border-pink-100 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="font-bold text-rose-950">${u.name}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-pink-50 border border-pink-100 text-rose-800 font-semibold">${u.status || '-'}</span>
+              <span class="px-2.5 py-0.5 rounded-full ${u.isPro ? 'bg-rose-500 text-white' : 'bg-pink-100 text-rose-700'} font-semibold">
+                ${u.isPro ? 'VIP PRO' : (u.proPending ? 'Menunggu Bayar' : 'Gratis')}
+              </span>
+            </div>
+            <span class="text-rose-900/70">Login: <strong>${Number(u.loginCount || 1)}x</strong></span>
+          </div>
+        `).join('');
+      }
+
+      renderAdminChatPanel();
+    }
+
+    function renderAll() {
+      applyLanguageUI();
+
+      const loginView = document.getElementById('loginView');
+      const adminShell = document.getElementById('adminShell');
+      const appShell = document.getElementById('appShell');
+
+      const activeAdmin = getActiveAdmin();
+      if (activeAdmin) {
+        loginView.classList.add('hidden');
+        appShell.classList.add('hidden');
+        adminShell.classList.remove('hidden');
+        adminShell.classList.add('flex');
+        renderAdminDashboard();
+        return;
+      }
+
+      adminShell.classList.add('hidden');
+      adminShell.classList.remove('flex');
+
+      const user = getUser();
+      if (!user) {
+        loginView.classList.remove('hidden');
+        appShell.classList.add('hidden');
+        const hasAnyUser = Object.keys(usersMap).length > 0;
+        showAuthTab(hasAnyUser ? 'login' : 'register');
+        return;
+      }
+
+      loginView.classList.add('hidden');
+      appShell.classList.remove('hidden');
+
+      const contentArea = document.getElementById('userContentArea');
+      const vipTag = document.getElementById('headerVipTag');
+      const filterBar = document.getElementById('boxesFilterBar');
+      const vipFilterRow = document.getElementById('vipFilterBadgeRow');
+      const planBanner = document.getElementById('planBannerCard');
+
+      if (user.isPro) {
+        contentArea.classList.add('vip-shell');
+        vipTag.classList.remove('hidden');
+        vipTag.classList.add('inline-block');
+        filterBar.className = 'vip-filter-bar rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        vipFilterRow.classList.remove('hidden');
+        vipFilterRow.classList.add('flex');
+        planBanner.className = 'flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-rose-100/90 to-pink-100 rounded-2xl px-4 py-3 border border-rose-200 text-xs';
+      } else {
+        contentArea.classList.remove('vip-shell');
+        vipTag.classList.add('hidden');
+        vipTag.classList.remove('inline-block');
+        filterBar.className = 'bg-white rounded-2xl p-3.5 border border-pink-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        vipFilterRow.classList.add('hidden');
+        vipFilterRow.classList.remove('flex');
+        planBanner.className = 'flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl px-4 py-3 border border-pink-100 text-xs';
+      }
+
+      const usage = getUsageInfo(user.joinedDate);
+      document.getElementById('sidebarUserName').textContent = user.name;
+      document.getElementById('sidebarUserMeta').textContent = `${user.status} • ${usage.label}`;
+      document.getElementById('activeBoxCount').textContent = user.boxes.length;
+
+      renderAvatarElement(document.getElementById('sidebarAvatar'), user);
+      renderAvatarElement(document.getElementById('headerAvatar'), user);
+
+      const badge = document.getElementById('sidebarPlanBadge');
+      const quota = document.getElementById('quotaInfo');
+      const proCurrentBadge = document.getElementById('proCurrentBadge');
+
+      if (user.isPro) {
+        badge.textContent = 'VIP PRO';
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 text-white';
+        quota.textContent = `VIP PRO • ${user.boxes.length} (∞)`;
+        proCurrentBadge.textContent = `VIP PRO (${user.proInfo?.method || 'PRO'})`;
+      } else if (user.proPending) {
+        badge.textContent = 'Pending PRO';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-pink-100 text-rose-800';
+        quota.textContent = `${user.boxes.length}/${FREE_BOX_LIMIT}`;
+        proCurrentBadge.textContent = `Menunggu Konfirmasi Pembayaran (${user.proInfo?.method || 'QRIS'})`;
+      } else {
+        badge.textContent = 'Gratis';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-pink-100 text-rose-700';
+        quota.textContent = `${user.boxes.length}/${FREE_BOX_LIMIT}`;
+        proCurrentBadge.textContent = `0/${FREE_BOX_LIMIT}`;
+      }
+
+      renderBoxes();
+      renderProfile();
+      switchPage(user.activePage || 'boxes');
+    }
+
+    function getFilteredAndSortedBoxes(boxes) {
+      const filtered = boxes.filter((box) => {
+        const isDone = box.targetAmount > 0 && box.savedAmount >= box.targetAmount;
+        if (activeFilter === 'active' && isDone) return false;
+        if (activeFilter === 'done' && !isDone) return false;
+
+        if (searchQuery.trim()) {
+          const q = searchQuery.trim().toLowerCase();
+          const matchName = String(box.name || '').toLowerCase().includes(q);
+          const matchCat = String(box.category || '').toLowerCase().includes(q);
+          if (!matchName && !matchCat) return false;
+        }
+        return true;
+      });
+
+      return filtered.slice().sort((a, b) => {
+        const pctA = a.targetAmount > 0 ? a.savedAmount / a.targetAmount : 0;
+        const pctB = b.targetAmount > 0 ? b.savedAmount / b.targetAmount : 0;
+        const remA = Math.max(0, a.targetAmount - a.savedAmount);
+        const remB = Math.max(0, b.targetAmount - b.savedAmount);
+
+        if (activeSort === 'progress') return pctB - pctA;
+        if (activeSort === 'remaining') return remA - remB;
+        return 0;
+      });
+    }
+
+    // Kartu kotak tabungan tersusun rapi; menabung hanya bisa dilakukan setelah masuk ke detail kotak
+    function renderBoxes() {
+      const user = getUser();
+      if (!user) return;
+      const grid = document.getElementById('boxesGrid');
+
+      if (user.boxes.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-8 border border-dashed border-pink-200 text-center space-y-3">
+            <p class="text-sm font-bold text-rose-950">TabungTarget</p>
+            <button type="button" onclick="document.getElementById('openCreateBoxBtn').click()"
+              class="mt-1 inline-block text-xs font-semibold px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white transition">
+              ${t().addBoxBtn}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const shownBoxes = getFilteredAndSortedBoxes(user.boxes);
+      if (shownBoxes.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-6 border border-pink-100 text-center text-xs text-rose-900/70">
+            0
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = shownBoxes.map((box, idx) => {
+        const pct = box.targetAmount > 0 ? Math.min(100, Math.round((box.savedAmount / box.targetAmount) * 100)) : 0;
+        const sisa = Math.max(0, box.targetAmount - box.savedAmount);
+        const cat = box.category || 'Umum';
+        const cardStyle = user.isPro
+          ? 'bg-white/95 rounded-2xl p-5 border-2 border-pink-200 shadow-sm flex flex-col justify-between space-y-4'
+          : 'bg-white rounded-2xl p-5 border border-pink-100 shadow-sm flex flex-col justify-between space-y-4';
+
+        return `
+          <article class="${cardStyle}">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-100">#${idx + 1}</span>
+                  <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-pink-50 text-rose-800 border border-pink-100">${cat}</span>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${user.isPro ? 'bg-rose-500 text-white' : 'bg-pink-100 text-rose-700'}">${pct}%</span>
+              </div>
+
+              <div>
+                <h4 class="text-base font-bold text-rose-950 truncate">${box.name}</h4>
+                <p class="text-xs text-rose-900/65 mt-0.5">Target: <strong>${formatRupiah(box.targetAmount)}</strong></p>
+              </div>
+
+              <div class="w-full h-2.5 bg-pink-100 rounded-full overflow-hidden">
+                <div class="h-full bg-rose-500 rounded-full transition-all" style="width: ${pct}%"></div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 bg-pink-50/75 border border-pink-100 rounded-xl p-2.5 text-xs">
+                <div>
+                  <p class="text-[10px] text-rose-900/60">Masuk</p>
+                  <p class="font-bold text-rose-600">${formatRupiah(box.savedAmount)}</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-[10px] text-rose-900/60">Sisa</p>
+                  <p class="font-bold text-rose-950">${formatRupiah(sisa)}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-pink-100">
+              <button type="button" onclick="openBoxDetail('${box.id}')"
+                class="flex-1 text-center text-xs font-semibold px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white transition">
+                Masuk ke Kotak
+              </button>
+              <button type="button" onclick="deleteBox('${box.id}')"
+                class="text-xs font-medium px-2.5 py-2 rounded-xl border border-pink-200 text-rose-900/60 hover:text-rose-600 hover:bg-pink-50 transition">
+                ✕
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderProfile() {
+      const user = getUser();
+      if (!user) return;
+
+      const usage = getUsageInfo(user.joinedDate);
+      renderAvatarElement(document.getElementById('profilePhotoBox'), user);
+
+      document.getElementById('profileDisplayHeading').textContent = user.name;
+      document.getElementById('profileIdentitySub').textContent = `${user.status} • ${user.age || '-'} • ${user.email || '-'}`;
+      document.getElementById('profileJoinedDate').textContent = usage.startStr;
+      document.getElementById('profileNameInput').value = user.name;
+
+      document.getElementById('profileUsageDuration').textContent = usage.label;
+      document.getElementById('profileUsageSub').textContent = `${usage.diffDays}d`;
+
+      const totalSaved = user.boxes.reduce((sum, b) => sum + Number(b.savedAmount || 0), 0);
+      const totalEntries = user.boxes.reduce((sum, b) => sum + ((b.entries || []).length), 0);
+
+      document.getElementById('profileTotalSaved').textContent = formatRupiah(totalSaved);
+      document.getElementById('profileBoxSummaryText').textContent = `${user.boxes.length} • ${totalEntries}x`;
+
+      const savedListEl = document.getElementById('profileSavedItemsList');
+      if (user.boxes.length === 0) {
+        savedListEl.innerHTML = `<p class="py-4 text-xs text-rose-900/65">-</p>`;
+        return;
+      }
+
+      savedListEl.innerHTML = user.boxes.map((box) => {
+        const pct = box.targetAmount > 0 ? Math.min(100, Math.round((box.savedAmount / box.targetAmount) * 100)) : 0;
+        return `
+          <div class="py-3 flex items-center justify-between gap-3 text-xs">
+            <div>
+              <p class="font-bold text-rose-950">${box.name}</p>
+              <p class="text-rose-900/65">${formatRupiah(box.targetAmount)} • ${pct}%</p>
+            </div>
+            <div class="text-right">
+              <p class="font-bold text-rose-600">${formatRupiah(box.savedAmount)}</p>
+              <button type="button" onclick="openBoxDetail('${box.id}')" class="text-[11px] font-semibold text-rose-700 hover:underline">
+                Detail
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openBoxDetail = function(boxId) {
+      const user = getUser();
+      if (!user) return;
+      user.selectedBoxId = boxId;
+      saveUsers();
+      switchPage('detail');
+    };
+
+    function renderDetail() {
+      const user = getUser();
+      const wrap = document.getElementById('detailCard');
+      if (!user) return;
+      const box = user.boxes.find((b) => b.id === user.selectedBoxId) || user.boxes[0];
+      if (!box) {
+        wrap.innerHTML = `<div class="bg-white rounded-2xl p-6 border border-pink-100 text-xs">-</div>`;
+        return;
+      }
+
+      document.getElementById('detailTopUpBtn').onclick = () => openTopUpModal(box.id);
+      const pct = box.targetAmount > 0 ? Math.min(100, Math.round((box.savedAmount / box.targetAmount) * 100)) : 0;
+      const sisa = Math.max(0, box.targetAmount - box.savedAmount);
+
+      const rows = (box.entries || []).slice().reverse().map((e) => `
+        <div class="py-3 flex items-center justify-between text-xs">
+          <div>
+            <p class="font-semibold text-rose-950">${e.note}</p>
+            <p class="text-rose-900/65">${e.date}</p>
+          </div>
+          <span class="font-bold text-rose-600">+ ${formatRupiah(e.amount)}</span>
+        </div>
+      `).join('') || `<p class="py-4 text-xs text-rose-900/65">-</p>`;
+
+      wrap.innerHTML = `
+        <div class="bg-white rounded-2xl p-6 border border-pink-100 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-pink-50 text-rose-700 border border-pink-100 mb-1">${box.category || 'Umum'}</span>
+              <h3 class="text-xl font-bold text-rose-950">${box.name}</h3>
+              <p class="text-xs text-rose-900/65">${formatRupiah(box.targetAmount)}</p>
+            </div>
+            <span class="text-sm font-bold px-3 py-1 rounded-full bg-pink-100 text-rose-700">${pct}%</span>
+          </div>
+
+          <div class="w-full h-3 bg-pink-100 rounded-full overflow-hidden">
+            <div class="h-full bg-rose-500 rounded-full" style="width: ${pct}%"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-pink-50/70 border border-pink-100">
+              <p class="text-base font-bold text-rose-600">${formatRupiah(box.savedAmount)}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-pink-50/70 border border-pink-100">
+              <p class="text-base font-bold text-rose-950">${formatRupiah(sisa)}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-pink-50/70 border border-pink-100">
+              <p class="text-base font-bold text-rose-950">${formatRupiah(box.targetAmount)}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-pink-100 shadow-sm">
+          <div class="divide-y divide-pink-100">${rows}</div>
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      const user = getUser();
+      if (!user) return;
+      const boxEl = document.getElementById('historyFeed');
+      const list = [];
+
+      user.boxes.forEach((b) => {
+        (b.entries || []).forEach((e) => {
+          list.push({ boxName: b.name, amount: e.amount, note: e.note, date: e.date });
+        });
+      });
+
+      if (list.length === 0) {
+        boxEl.innerHTML = `<div class="p-6 text-center text-xs text-rose-900/70">-</div>`;
+        return;
+      }
+
+      boxEl.innerHTML = list.slice().reverse().map((item) => `
+        <div class="p-4 flex items-center justify-between gap-3 text-xs">
+          <div>
+            <p class="font-bold text-rose-950">${item.boxName}</p>
+            <p class="text-rose-900/65">${item.note} • ${item.date}</p>
+          </div>
+          <span class="text-sm font-bold text-rose-600">+ ${formatRupiah(item.amount)}</span>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          const isSel = b.getAttribute('data-filter') === activeFilter;
+          b.className = isSel
+            ? 'filter-btn text-xs font-semibold px-3 py-1.5 rounded-xl bg-rose-500 text-white transition'
+            : 'filter-btn text-xs font-medium px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-rose-800 transition';
+        });
+        renderBoxes();
+      });
+    });
+
+    document.getElementById('searchBoxInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderBoxes();
+    });
+
+    document.getElementById('sortBoxSelect').addEventListener('change', (e) => {
+      activeSort = e.target.value;
+      renderBoxes();
+    });
+
+    userLoginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inputName = document.getElementById('loginName').value.trim();
+      const inputPass = document.getElementById('loginPassword').value;
+      const remember = document.getElementById('rememberPasswordCheck').checked;
+
+      if (!inputName) return;
+      const foundEntry = Object.entries(usersMap).find(
+        ([, u]) => String(u.name || '').trim().toLowerCase() === inputName.toLowerCase()
+      );
+
+      if (!foundEntry) {
+        showAuthTab('register');
+        document.getElementById('regName').value = inputName;
+        return;
+      }
+
+      const [key, userRecord] = foundEntry;
+      if (userRecord.password && userRecord.password !== inputPass) {
+        showToast('✕');
+        return;
+      }
+
+      userRecord.loginCount = Number(userRecord.loginCount || 0) + 1;
+      saveRememberedCredentials(userRecord.name, inputPass, remember);
+      userRecord.activePage = 'boxes';
+      activeAdminEmail = '';
+      localStorage.setItem(ADMIN_SESSION_KEY, '');
+      setSession(key);
+      saveUsers();
+      renderAll();
+    });
+
+    userRegisterForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const status = document.getElementById('regStatus').value;
+      const age = String(parseDigits(document.getElementById('regAge').value) || '');
+      const password = document.getElementById('regPassword').value;
+      const remember = document.getElementById('regRememberCheck').checked;
+
+      if (!name || !email) return;
+      const key = email;
+
+      if (!usersMap[key]) {
+        usersMap[key] = createUserRecord(name, email, status, age, password);
+      } else {
+        usersMap[key].name = name;
+        usersMap[key].email = email;
+        usersMap[key].status = status;
+        usersMap[key].age = age;
+        usersMap[key].password = password;
+        usersMap[key].loginCount = Number(usersMap[key].loginCount || 0) + 1;
+      }
+      usersMap[key].activePage = 'boxes';
+
+      saveRememberedCredentials(name, password, remember);
+      activeAdminEmail = '';
+      localStorage.setItem(ADMIN_SESSION_KEY, '');
+      setSession(key);
+      saveUsers();
+      renderAll();
+    });
+
+    document.getElementById('fillSampleUserBtn').addEventListener('click', () => {
+      document.getElementById('regName').value = 'Baiyinah';
+      document.getElementById('regEmail').value = 'baiyinah@contoh.id';
+      document.getElementById('regStatus').value = 'Mahasiswa';
+      document.getElementById('regAge').value = '20';
+      document.getElementById('regPassword').value = '123456';
+    });
+
+    const adminLoginModal = document.getElementById('adminLoginModal');
+    function showM(el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+    function hideM(el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+
+    document.getElementById('openAdminLoginBtn').addEventListener('click', () => {
+      document.getElementById('adminLoginForm').reset();
+      document.getElementById('adminRegisterForm').reset();
+      document.getElementById('adminEmailInput').value = adminAccounts[0]?.email || DEFAULT_ADMIN.email;
+      showAdminModalTab('login');
+      showM(adminLoginModal);
+    });
+    document.getElementById('closeAdminLoginBtn').addEventListener('click', () => hideM(adminLoginModal));
+    document.getElementById('cancelAdminLoginBtn').addEventListener('click', () => hideM(adminLoginModal));
+    document.getElementById('cancelAdminRegBtn').addEventListener('click', () => hideM(adminLoginModal));
+
+    adminLoginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('adminEmailInput').value.trim().toLowerCase();
+      const code = document.getElementById('adminCodeInput').value.trim();
+
+      const matched = adminAccounts.find(
+        (acc) => acc.email.toLowerCase() === email && acc.password === code
+      );
+
+      if (!matched) {
+        showToast('✕');
+        return;
+      }
+
+      activeAdminEmail = matched.email;
+      localStorage.setItem(ADMIN_SESSION_KEY, activeAdminEmail);
+      hideM(adminLoginModal);
+      renderAll();
+    });
+
+    adminRegisterForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (adminAccounts.length >= MAX_ADMINS) {
+        refreshAdminModalQuotaUI();
+        return;
+      }
+
+      const name = document.getElementById('regAdminName').value.trim();
+      const email = document.getElementById('regAdminEmail').value.trim().toLowerCase();
+      const password = document.getElementById('regAdminPassword').value.trim();
+
+      if (!name || !email || !password) return;
+
+      const exists = adminAccounts.some((acc) => acc.email.toLowerCase() === email);
+      if (exists) {
+        showToast('✕');
+        return;
+      }
+
+      adminAccounts.push({ name, email, password });
+      saveAdminAccounts();
+
+      activeAdminEmail = email;
+      localStorage.setItem(ADMIN_SESSION_KEY, activeAdminEmail);
+      hideM(adminLoginModal);
+      renderAll();
+    });
+
+    document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+      activeAdminEmail = '';
+      localStorage.setItem(ADMIN_SESSION_KEY, '');
+      renderAll();
+    });
+
+    document.getElementById('adminToUserLoginBtn').addEventListener('click', () => {
+      activeAdminEmail = '';
+      localStorage.setItem(ADMIN_SESSION_KEY, '');
+      renderAll();
+    });
+
+    function doLogout() {
+      setSession('');
+      renderAll();
+      showAuthTab('login');
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', doLogout);
+    document.getElementById('mobileLogoutBtn').addEventListener('click', doLogout);
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchPage(btn.getAttribute('data-page')));
+    });
+
+    document.querySelectorAll('[data-goto-page]').forEach((btn) => {
+      btn.addEventListener('click', () => switchPage(btn.getAttribute('data-goto-page')));
+    });
+
+    document.getElementById('photoFileInput').addEventListener('change', (e) => {
+      const user = getUser();
+      const file = e.target.files && e.target.files[0];
+      if (!user || !file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        user.photoData = evt.target.result;
+        saveUsers();
+        renderAll();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('removePhotoBtn').addEventListener('click', () => {
+      const user = getUser();
+      if (!user) return;
+      user.photoData = '';
+      document.getElementById('photoFileInput').value = '';
+      saveUsers();
+      renderAll();
+    });
+
+    document.getElementById('profileForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = getUser();
+      if (!user) return;
+      const newName = document.getElementById('profileNameInput').value.trim();
+      if (!newName) return;
+      user.name = newName;
+      if (localStorage.getItem(SAVED_CRED_KEY)) {
+        saveRememberedCredentials(newName, user.password || '', true);
+      }
+      saveUsers();
+      renderAll();
+    });
+
+    document.getElementById('proDurationSelect').addEventListener('change', updatePaymentGuide);
+    document.getElementById('proPaymentMethod').addEventListener('change', updatePaymentGuide);
+
+    // Kirim pembayaran PRO -> tidak langsung aktif VIP, tapi masuk antrean pembayaran & pesan admin
+    document.getElementById('proCheckoutForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = getUser();
+      if (!user) return;
+
+      const holder = document.getElementById('proHolderName').value.trim() || user.name;
+      const months = Number(document.getElementById('proDurationSelect').value || 1);
+      const method = document.getElementById('proPaymentMethod').value;
+      const total = months * 15000;
+
+      user.proPending = true;
+      user.proInfo = {
+        holder,
+        months,
+        method,
+        total,
+        submittedAt: todayISO()
+      };
+      saveUsers();
+      pushProMessageToAdmin(user, holder, months, method, total);
+      renderAll();
+      showToast('Menunggu Konfirmasi Pembayaran');
+    });
+
+    document.getElementById('cancelProBtn').addEventListener('click', () => {
+      const user = getUser();
+      if (!user) return;
+      user.isPro = false;
+      user.proPending = false;
+      saveUsers();
+      renderAll();
+    });
+
+    const createBoxModal = document.getElementById('createBoxModal');
+    const topUpModal = document.getElementById('topUpModal');
+    const boxTargetInput = document.getElementById('boxTarget');
+    const topUpAmountInput = document.getElementById('topUpAmount');
+
+    function updateBoxTargetPreview() {
+      const num = parseDigits(boxTargetInput.value);
+      document.getElementById('boxTargetPreview').textContent = formatRupiah(num);
+    }
+
+    function updateTopUpPreview() {
+      const num = parseDigits(topUpAmountInput.value);
+      document.getElementById('topUpPreview').textContent = '+ ' + formatRupiah(num);
+    }
+
+    boxTargetInput.addEventListener('input', updateBoxTargetPreview);
+    topUpAmountInput.addEventListener('input', updateTopUpPreview);
+
+    document.querySelectorAll('.quick-target').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        boxTargetInput.value = btn.getAttribute('data-target');
+        updateBoxTargetPreview();
+        boxTargetInput.focus();
+      });
+    });
+
+    document.getElementById('openCreateBoxBtn').addEventListener('click', () => {
+      const user = getUser();
+      if (!user) return;
+      if (!user.isPro && user.boxes.length >= FREE_BOX_LIMIT) {
+        switchPage('pricing');
+        return;
+      }
+      document.getElementById('createBoxForm').reset();
+      updateBoxTargetPreview();
+      showM(createBoxModal);
+      setTimeout(() => document.getElementById('boxName').focus(), 50);
+    });
+
+    document.getElementById('closeCreateBoxBtn').addEventListener('click', () => hideM(createBoxModal));
+    document.getElementById('cancelCreateBoxBtn').addEventListener('click', () => hideM(createBoxModal));
+
+    document.getElementById('createBoxForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = getUser();
+      if (!user) return;
+
+      if (!user.isPro && user.boxes.length >= FREE_BOX_LIMIT) {
+        hideM(createBoxModal);
+        switchPage('pricing');
+        return;
+      }
+
+      const name = document.getElementById('boxName').value.trim();
+      const category = document.getElementById('boxCategory').value;
+      const targetAmount = parseDigits(boxTargetInput.value);
+
+      if (!name || targetAmount <= 0) return;
+
+      user.boxes.push({
+        id: 'box-' + Date.now(),
+        name,
+        category,
+        targetAmount,
+        savedAmount: 0,
+        entries: []
+      });
+
+      saveUsers();
+      hideM(createBoxModal);
+      renderAll();
+    });
+
+    window.openTopUpModal = function(boxId) {
+      const user = getUser();
+      if (!user) return;
+      const box = user.boxes.find((b) => b.id === boxId);
+      if (!box) return;
+      document.getElementById('topUpBoxId').value = box.id;
+      document.getElementById('topUpTitle').textContent = box.name;
+      topUpAmountInput.value = '';
+      document.getElementById('topUpNote').value = '';
+      updateTopUpPreview();
+      showM(topUpModal);
+      setTimeout(() => topUpAmountInput.focus(), 50);
+    };
+
+    window.deleteBox = function(boxId) {
+      const user = getUser();
+      if (!user) return;
+      user.boxes = user.boxes.filter((b) => b.id !== boxId);
+      saveUsers();
+      renderAll();
+    };
+
+    document.querySelectorAll('.quick-amt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        topUpAmountInput.value = btn.getAttribute('data-amount');
+        updateTopUpPreview();
+        topUpAmountInput.focus();
+      });
+    });
+
+    document.getElementById('closeTopUpBtn').addEventListener('click', () => hideM(topUpModal));
+    document.getElementById('cancelTopUpBtn').addEventListener('click', () => hideM(topUpModal));
+
+    document.getElementById('topUpForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = getUser();
+      if (!user) return;
+      const boxId = document.getElementById('topUpBoxId').value;
+      const amount = parseDigits(topUpAmountInput.value);
+      const note = document.getElementById('topUpNote').value.trim() || '+ ' + formatRupiah(amount);
+      const box = user.boxes.find((b) => b.id === boxId);
+      if (!box || amount <= 0) return;
+
+      box.savedAmount = Number(box.savedAmount || 0) + amount;
+      box.entries.push({
+        amount,
+        note,
+        date: todayISO()
+      });
+
+      saveUsers();
+      hideM(topUpModal);
+      renderAll();
+    });
+
+    document.getElementById('clearBoxesBtn').addEventListener('click', () => {
+      const user = getUser();
+      if (!user) return;
+      user.boxes = [];
+      user.selectedBoxId = null;
+      saveUsers();
+      renderAll();
+    });
+
+    updatePaymentGuide();
+    applyLanguageUI();
+    renderAll();
+  </script>
+</body>
+</html>
